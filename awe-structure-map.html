@@ -174,6 +174,9 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
  .card{border:0;padding:0}
 }
 
+.sv[data-act]{cursor:pointer}
+.sv.nolead{border-color:var(--clash);color:var(--clash-fg);background:var(--clash-soft)}
+
 </style>
 </head>
 <body>
@@ -182,7 +185,6 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     <h1><span class="logo" role="img" aria-label="VIVO"></span><span class="ttl" id="ttl" data-dyn>AWE structure and services map</span></h1>
     <div class="tabs" role="group" aria-label="View">
       <button data-view="structure" aria-pressed="true">Structure</button>
-      <button data-view="services" aria-pressed="false">Service lines</button>
       <button data-view="sites" aria-pressed="false">Locations</button>
     </div>
     <span class="sp"></span>
@@ -721,7 +723,7 @@ function nodeHtml(n,top){
   return `<div class="tn"><div class="nodebox${top?" top":""}${dim?" dim":""}${sel?" sel":""}" draggable="true" data-act="open-node" data-id="${n.id}" data-drop="1">
     <div class="nrow"><button class="nbtn" data-act="open-node" data-id="${n.id}">${esc(n.name)}</button><button class="addc" data-act="add-child" data-id="${n.id}" title="Add a team under ${esc(n.name)}" aria-label="Add a team under ${esc(n.name)}">+</button></div>
     <span class="site">${n.sites.length?esc(n.sites.join(", ")):"No location set"}</span>
-    ${sv.length?`<div class="chipwrap">${sv.map(x=>`<span class="sv sc-${x.s.scope} ${x.lead?"lead":"sup"}" title="${x.lead?"Leads":"Supports"}: ${SCN[x.s.scope]}">${esc(x.s.name)}</span>`).join("")}</div>`:""}
+    ${sv.length?`<div class="chipwrap">${sv.map(x=>`<span class="sv sc-${x.s.scope} ${x.lead?"lead":"sup"}${x.s.lead.length?"":" nolead"}" data-act="open-service" data-id="${x.s.id}" title="${x.lead?"Leads":"Supports"}: ${SCN[x.s.scope]}${x.s.lead.length?"":". No lead team yet"}. Click to edit">${esc(x.s.name)}</span>`).join("")}</div>`:""}
   </div>${k.length?`<div class="kids">${k.map(c=>nodeHtml(c,false)).join("")}</div>`:""}</div>`;
 }
 function viewStructure(){
@@ -742,7 +744,7 @@ function viewStructure(){
       <select data-f="hl" aria-label="Highlight a service line"><option value="">None</option>${D.services.map(s=>`<option value="${s.id}"${ui.hl===s.id?" selected":""}>${esc(s.name)}</option>`).join("")}</select>
       <button class="chip" data-act="toggle-svc" aria-pressed="${ui.showSvc}">Show service lines on boxes</button>
       ${filtering?`<button class="abtn" data-act="reset-filters">Clear filters</button>`:""}
-      <span class="sp"></span><button class="abtn pri" data-act="add-top">Add top-level area</button></div>
+      <span class="sp"></span><button class="abtn" data-act="add-svc">Add service line</button><button class="abtn pri" data-act="add-top">Add top-level area</button></div>
   </div>
   <div class="card">
     <h3>Organisation structure</h3>
@@ -752,17 +754,8 @@ function viewStructure(){
       <div class="divrow">${tops.map((t,i)=>`<div class="divcol" style="--c:var(--d${i%11})">${nodeHtml(t,true)}</div>`).join("")}</div>
     </div></div>`:`<div class="empty">There are no teams yet.<br><button class="abtn pri" data-act="add-top">Add the first top-level area</button><br>or use Save and load to load data.</div>`}
   </div>
-  <div class="legend"><span><i style="--c:var(--d1)"></i>In scope</span><span><i style="--c:var(--d4)"></i>Unclear</span><span><i style="--c:var(--d6)"></i>Out of scope</span><span>Solid chip: leads. Dashed chip: supports.</span></div>`;
-}
-function viewServices(){
-  const list=D.services.filter(s=>!ui.scope||s.scope===ui.scope),cats=uniq(list.map(s=>s.category));
-  const rows=cats.map((c,i)=>`<tr><td colspan="5" style="padding:0"><div class="group-head" style="--c:var(--d${i%11});border-top:0"><span class="dot"></span>${esc(c)} <span style="font-weight:500;color:var(--muted)">${list.filter(s=>s.category===c).length}</span></div></td></tr>`+
-    list.filter(s=>s.category===c).map(s=>`<tr class="clickrow" data-act="open-service" data-id="${s.id}"><td><b>${esc(s.name)}</b></td>
-      <td>${s.lead.length?names(s.lead):`<span class="scopepill nolead">No lead team</span>`}</td><td>${names(s.support)||'<span class="site">None</span>'}</td>
-      <td>${esc(s.sites.join(", "))||'<span class="site">Not set</span>'}</td><td>${spill(s)}</td></tr>`).join("")).join("");
-  return `<div class="card toolbar"><div class="frow"><span class="lbl">Service scope</span>${chips([["in","In scope"],["un","Unclear"],["out","Out of scope"]],ui.scope,"filter-scope","All")}<span class="sp"></span><button class="abtn pri" data-act="add-svc">Add service line</button></div></div>
-  <div class="card"><h3>Service lines</h3><p>Every service line, grouped by category, with the team that leads it, the teams that support it, where it is delivered and whether it is in scope. Click a row to edit it.</p>
-  ${list.length?`<div class="tw"><table><thead><tr><th>Service line</th><th>Lead teams</th><th>Supporting teams</th><th>Locations</th><th>Scope</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="empty">No service lines to show.</div>`}</div>`;
+  ${(()=>{const un=D.services.filter(x=>!x.lead.length&&!x.support.length);return un.length?`<div class="card"><h3>Service lines not on any team yet</h3><p>Click one to edit it and choose which teams lead or support it.</p><div class="chipwrap">${un.map(x=>`<span class="sv sc-${x.scope} nolead" data-act="open-service" data-id="${x.id}" title="Click to edit">${esc(x.name)}</span>`).join("")}</div></div>`:""})()}
+  <div class="legend"><span><i style="--c:var(--d1)"></i>In scope</span><span><i style="--c:var(--d4)"></i>Unclear</span><span><i style="--c:var(--d6)"></i>Out of scope</span><span>Solid chip: leads. Dashed chip: supports. Red outline: no lead team yet. Click a chip to edit the service line.</span></div>`;
 }
 function viewSites(){
   return `<div class="card"><h3>Locations</h3><p>The sites and places where teams are based and services are delivered. Renaming a location updates every team and service line that uses it.</p>
@@ -815,7 +808,7 @@ function render(drawerToo=true){
   $("#undo").disabled=!undo.length;
   const nt=$("#notice");nt.classList.toggle("hidden",!pendingNotes.length);
   nt.innerHTML=pendingNotes.length?`<ul>${pendingNotes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button class="abtn" data-act="dismiss">Dismiss</button>`:"";
-  $("#view").innerHTML=ui.tab==="structure"?viewStructure():ui.tab==="services"?viewServices():viewSites();
+  $("#view").innerHTML=ui.tab==="structure"?viewStructure():viewSites();
   if(drawerToo)drawer();
   document.body.classList.toggle("dr",!!ui.open);
 }
