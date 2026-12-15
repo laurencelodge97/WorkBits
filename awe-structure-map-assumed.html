@@ -205,6 +205,38 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
 .root .role::before{background:var(--ink-fg)}
 .root .role.group::before{background:transparent;border-color:var(--ink-fg)}
 
+/* Structure tab: heads as solid boxes (matches the VIVO operating hierarchy slide) */
+.tn>.nodebox:not(.top){background:color-mix(in srgb,var(--c) 14%,var(--surface));border:1.5px solid var(--c);border-left-width:4px}
+.tn>.nodebox:not(.top):hover{background:color-mix(in srgb,var(--c) 26%,var(--surface))}
+.tn>.nodebox.top{background:var(--c);color:var(--cf);border:0;box-shadow:none;max-width:none;text-align:center;padding:9px 10px}
+.tn>.nodebox.top:hover{filter:brightness(1.12)}
+.tn>.nodebox.top .nrow{justify-content:center;position:relative}
+.tn>.nodebox.top .nbtn{color:var(--cf);text-align:center;font-size:14px}
+.tn>.nodebox.top .site{color:var(--cf);opacity:.85}
+.tn>.nodebox.top .addc{position:absolute;right:0;top:-2px;background:transparent;border-color:var(--cf);color:var(--cf)}
+.tn>.nodebox.top.sel{outline-color:var(--focus)}
+.kids>.tn{position:relative}
+.kids>.tn::before{content:"";position:absolute;left:-12px;top:18px;width:10px;border-top:2px solid var(--line)}
+.resp{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.respcard{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;padding:10px 12px}
+.respcard h4{margin:0 0 6px;font-size:13px}
+.respcard ul{margin:0;padding-left:16px;font-size:12px}
+.respcard li{margin:2px 0}
+.respcard li.sc-out{color:var(--muted)}
+.linkbtn{border:0;background:transparent;padding:0;text-align:left;font-size:12px;color:var(--fg);text-decoration:underline;text-decoration-color:var(--line)}
+.linkbtn:hover{text-decoration-color:var(--brand-text)}
+
+.nodebox{min-width:170px;max-width:215px}
+.tn>.nodebox.top{max-width:235px;min-width:190px;padding:9px 26px 9px 10px}
+.tn>.nodebox.top .nbtn{white-space:normal}
+.tn>.nodebox.top .addc{right:-18px;top:-4px}
+.divcol{min-width:190px}
+.resp{align-items:start;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.respcard li[data-act]{cursor:pointer}
+.respcard li[data-act]:hover{text-decoration:underline}
+.tn>.nodebox.top{padding:9px 30px}
+.tn>.nodebox.top .addc{right:6px;top:8px}
+
 </style>
 </head>
 <body>
@@ -240,16 +272,7 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
   "example": true,
   "banner": "Assumed structure for discussion. Built from public information (three Berkshire sites, published contract notices and news) and typical hard FM scope. It is not taken from the bid documents. Teams and services marked 'Assumed' need confirming.",
   "updated": "2026-12-15",
-  "roles": [
-   {
-    "title": "Chief executive officer",
-    "kind": "role"
-   },
-   {
-    "title": "Executive committee",
-    "kind": "group"
-   }
-  ]
+  "rootNote": "Chief executive officer and executive committee"
  },
  "sites": [
   "Aldermaston",
@@ -258,679 +281,477 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
  ],
  "nodes": [
   {
-   "id": "n1",
-   "name": "Site operations and infrastructure",
+   "id": "h1",
+   "name": "Head of site operations and infrastructure",
    "parent": null,
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Head of site operations and infrastructure",
-     "kind": "role"
-    }
-   ]
+   "notes": "Assumed head-of role. The AWE organisation chart is not public, so this title and its place in the structure are not taken from AWE documents. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n1a",
+   "id": "h1a",
    "name": "Facilities and estates management",
-   "parent": "n1",
+   "parent": "h1",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed to be the customer-side owner of facilities management contracts. Public source: AWE renewed its facilities management contract with EMCOR UK (i-FM.net, 'No shock, more AWE for EMCOR'; page not read in full). Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "https://www.i-fm.net/news/no-shock-more-awe-for-emcor",
-   "roles": [
-    {
-     "title": "Head of facilities and estates",
-     "kind": "role"
-    },
-    {
-     "title": "Facilities contract managers",
-     "kind": "group"
-    }
-   ]
+   "notes": "Assumed to be the customer-side owner of facilities management contracts. Public source: AWE renewed its facilities management contract with EMCOR UK (i-FM.net; page not read in full).",
+   "source": "https://www.i-fm.net/news/no-shock-more-awe-for-emcor"
   },
   {
-   "id": "n1a1",
+   "id": "h1a1",
    "name": "Hard FM contract management",
-   "parent": "n1a",
+   "parent": "h1a",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Hard FM contract manager",
-     "kind": "role"
-    },
-    {
-     "title": "Service delivery managers",
-     "kind": "group"
-    },
-    {
-     "title": "Contract performance analysts",
-     "kind": "group"
-    }
-   ]
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n1a2",
+   "id": "h1a2",
    "name": "Helpdesk and work control",
-   "parent": "n1a",
+   "parent": "h1a",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Helpdesk and work control manager",
-     "kind": "role"
-    },
-    {
-     "title": "Work planners and schedulers",
-     "kind": "group"
-    },
-    {
-     "title": "Helpdesk operators",
-     "kind": "group"
-    }
-   ]
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n1b",
+   "id": "h1b",
    "name": "Aldermaston site operations",
-   "parent": "n1",
+   "parent": "h1",
    "sites": [
     "Aldermaston"
    ],
-   "notes": "Aldermaston: research, design and manufacturing site. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "https://www.onr.org.uk/our-work/what-we-regulate/defence/defence-sites/awe-aldermaston",
-   "roles": [
-    {
-     "title": "Aldermaston site operations manager",
-     "kind": "role"
-    },
-    {
-     "title": "Site duty managers",
-     "kind": "group"
-    }
-   ]
+   "notes": "Aldermaston: research, design and manufacturing site.",
+   "source": "https://www.onr.org.uk/our-work/what-we-regulate/defence/defence-sites/awe-aldermaston"
   },
   {
-   "id": "n1c",
+   "id": "h1c",
    "name": "Burghfield site operations",
-   "parent": "n1",
+   "parent": "h1",
    "sites": [
     "Burghfield"
    ],
-   "notes": "Burghfield: warhead assembly, maintenance and decommissioning site. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "https://www.onr.org.uk/our-work/what-we-regulate/defence/defence-sites/awe-burghfield",
-   "roles": [
-    {
-     "title": "Burghfield site operations manager",
-     "kind": "role"
-    },
-    {
-     "title": "Site duty managers",
-     "kind": "group"
-    }
-   ]
+   "notes": "Burghfield: warhead assembly, maintenance and decommissioning site.",
+   "source": "https://www.onr.org.uk/our-work/what-we-regulate/defence/defence-sites/awe-burghfield"
   },
   {
-   "id": "n1d",
+   "id": "h1d",
    "name": "Blacknest site operations",
-   "parent": "n1",
+   "parent": "h1",
    "sites": [
     "Blacknest"
    ],
-   "notes": "Blacknest: forensic seismology site, close to Aldermaston. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "https://www.gov.uk/government/organisations/awe-nuclear-security-technologies/about",
-   "roles": [
-    {
-     "title": "Blacknest site manager",
-     "kind": "role"
-    }
-   ]
+   "notes": "Blacknest: forensic seismology site, close to Aldermaston.",
+   "source": "https://www.gov.uk/government/organisations/awe-nuclear-security-technologies/about"
   },
   {
-   "id": "n2",
-   "name": "Engineering and asset management",
+   "id": "h2",
+   "name": "Head of maintenance",
    "parent": null,
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Head of engineering",
-     "kind": "role"
-    }
-   ]
+   "notes": "Assumed head-of role. The AWE organisation chart is not public, so this title and its place in the structure are not taken from AWE documents. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n2a",
-   "name": "Asset management and maintenance planning",
-   "parent": "n2",
+   "id": "h2a",
+   "name": "Mechanical maintenance manager",
+   "parent": "h2",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Head of asset management",
-     "kind": "role"
-    },
-    {
-     "title": "Maintenance planners",
-     "kind": "group"
-    },
-    {
-     "title": "Asset data analysts",
-     "kind": "group"
-    }
-   ]
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n2e",
-   "name": "Maintenance",
-   "parent": "n2",
+   "id": "h2a1",
+   "name": "Mechanical maintenance technicians",
+   "parent": "h2a",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the in-house maintenance function that works alongside the hard FM supplier. Confirm whether AWE keeps its own maintenance teams or the supplier delivers all of it. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Head of maintenance",
-     "kind": "role"
-    },
-    {
-     "title": "Mechanical maintenance manager",
-     "kind": "role"
-    },
-    {
-     "title": "Electrical maintenance manager",
-     "kind": "role"
-    },
-    {
-     "title": "Maintenance supervisors",
-     "kind": "group"
-    },
-    {
-     "title": "Maintenance technicians and craftspeople",
-     "kind": "group"
-    }
-   ]
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n2b",
-   "name": "Mechanical engineering authority",
-   "parent": "n2",
+   "id": "h2b",
+   "name": "Electrical maintenance manager",
+   "parent": "h2",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Head of mechanical engineering",
-     "kind": "role"
-    },
-    {
-     "title": "System engineers: mechanical",
-     "kind": "group"
-    },
-    {
-     "title": "Authorised persons: pressure and lifting",
-     "kind": "group"
-    }
-   ]
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n2c",
-   "name": "Electrical engineering authority",
-   "parent": "n2",
+   "id": "h2b1",
+   "name": "Electrical maintenance technicians",
+   "parent": "h2b",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Head of electrical engineering",
-     "kind": "role"
-    },
-    {
-     "title": "System engineers: electrical",
-     "kind": "group"
-    },
-    {
-     "title": "Authorised persons: high voltage",
-     "kind": "group"
-    }
-   ]
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n2d",
+   "id": "h2c",
+   "name": "Maintenance supervisors",
+   "parent": "h2",
+   "sites": [
+    "Aldermaston",
+    "Burghfield",
+    "Blacknest"
+   ],
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
+  },
+  {
+   "id": "h2d",
+   "name": "Maintenance planning and scheduling",
+   "parent": "h2",
+   "sites": [
+    "Aldermaston",
+    "Burghfield",
+    "Blacknest"
+   ],
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
+  },
+  {
+   "id": "h3",
+   "name": "Chief engineer",
+   "parent": null,
+   "sites": [
+    "Aldermaston",
+    "Burghfield",
+    "Blacknest"
+   ],
+   "notes": "Assumed head-of role. The AWE organisation chart is not public, so this title and its place in the structure are not taken from AWE documents. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
+  },
+  {
+   "id": "h3a",
+   "name": "Head of mechanical engineering",
+   "parent": "h3",
+   "sites": [
+    "Aldermaston",
+    "Burghfield",
+    "Blacknest"
+   ],
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
+  },
+  {
+   "id": "h3a1",
+   "name": "Mechanical system engineers",
+   "parent": "h3a",
+   "sites": [
+    "Aldermaston",
+    "Burghfield",
+    "Blacknest"
+   ],
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
+  },
+  {
+   "id": "h3b",
+   "name": "Head of electrical engineering",
+   "parent": "h3",
+   "sites": [
+    "Aldermaston",
+    "Burghfield",
+    "Blacknest"
+   ],
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
+  },
+  {
+   "id": "h3b1",
+   "name": "Electrical system engineers",
+   "parent": "h3b",
+   "sites": [
+    "Aldermaston",
+    "Burghfield",
+    "Blacknest"
+   ],
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
+  },
+  {
+   "id": "h3c",
    "name": "Civil and building engineering",
-   "parent": "n2",
+   "parent": "h3",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Head of civil and building engineering",
-     "kind": "role"
-    },
-    {
-     "title": "Building surveyors",
-     "kind": "group"
-    }
-   ]
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n3",
-   "name": "Safety, security and environment",
+   "id": "h3d",
+   "name": "Asset management",
+   "parent": "h3",
+   "sites": [
+    "Aldermaston",
+    "Burghfield",
+    "Blacknest"
+   ],
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
+  },
+  {
+   "id": "h3d1",
+   "name": "Asset data and maintenance system analysts",
+   "parent": "h3d",
+   "sites": [
+    "Aldermaston",
+    "Burghfield",
+    "Blacknest"
+   ],
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
+  },
+  {
+   "id": "h4",
+   "name": "Head of safety, security and environment",
    "parent": null,
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Head of safety, security and environment",
-     "kind": "role"
-    }
-   ]
+   "notes": "Assumed head-of role. The AWE organisation chart is not public, so this title and its place in the structure are not taken from AWE documents. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n3a",
+   "id": "h4a",
    "name": "Nuclear safety and licensing",
-   "parent": "n3",
+   "parent": "h4",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed. AWE Aldermaston and Burghfield are nuclear licensed sites regulated by the Office for Nuclear Regulation (ONR). Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "https://www.onr.org.uk/our-work/what-we-regulate/defence/defence-sites/awe-aldermaston",
-   "roles": [
-    {
-     "title": "Head of nuclear safety",
-     "kind": "role"
-    },
-    {
-     "title": "Nuclear safety assessors",
-     "kind": "group"
-    }
-   ]
+   "notes": "Assumed. AWE Aldermaston and Burghfield are nuclear licensed sites regulated by the Office for Nuclear Regulation (ONR).",
+   "source": "https://www.onr.org.uk/our-work/what-we-regulate/defence/defence-sites/awe-aldermaston"
   },
   {
-   "id": "n3b",
+   "id": "h4b",
    "name": "Health and safety",
-   "parent": "n3",
+   "parent": "h4",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Head of health and safety",
-     "kind": "role"
-    },
-    {
-     "title": "Health and safety advisers",
-     "kind": "group"
-    },
-    {
-     "title": "Statutory compliance managers",
-     "kind": "group"
-    }
-   ]
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n3c",
+   "id": "h4c",
    "name": "Environment and compliance",
-   "parent": "n3",
+   "parent": "h4",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Head of environment",
-     "kind": "role"
-    },
-    {
-     "title": "Environmental advisers",
-     "kind": "group"
-    }
-   ]
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n3d",
+   "id": "h4d",
    "name": "Fire and rescue",
-   "parent": "n3",
+   "parent": "h4",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Chief fire officer",
-     "kind": "role"
-    },
-    {
-     "title": "Firefighters and fire safety officers",
-     "kind": "group"
-    }
-   ]
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n3e",
+   "id": "h4e",
    "name": "Site security",
-   "parent": "n3",
+   "parent": "h4",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Head of site security",
-     "kind": "role"
-    },
-    {
-     "title": "Security operations and officers",
-     "kind": "group"
-    }
-   ]
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n4",
-   "name": "Programmes and capital projects",
+   "id": "h5",
+   "name": "Head of programmes and capital projects",
    "parent": null,
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Head of programmes and capital projects",
-     "kind": "role"
-    }
-   ]
+   "notes": "Assumed head-of role. The AWE organisation chart is not public, so this title and its place in the structure are not taken from AWE documents. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n4a",
+   "id": "h5a",
    "name": "Future infrastructure programme",
-   "parent": "n4",
+   "parent": "h5",
    "sites": [
     "Aldermaston",
     "Burghfield"
    ],
-   "notes": "Public source: a Find a Tender opportunity refers to a complex high hazard plant at Burghfield as part of the Future Infrastructure Programme (FIP). Notice not opened. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Find a Tender, AWE Future Infrastructure Programme notice (search result only)",
-   "roles": [
-    {
-     "title": "Programme director",
-     "kind": "role"
-    },
-    {
-     "title": "Programme controls",
-     "kind": "group"
-    }
-   ]
+   "notes": "Public source: a Find a Tender opportunity refers to a complex high hazard plant at Burghfield as part of the Future Infrastructure Programme (FIP). Notice not opened.",
+   "source": "Find a Tender, AWE Future Infrastructure Programme notice (search result only)"
   },
   {
-   "id": "n4b",
+   "id": "h5b",
    "name": "Major projects delivery",
-   "parent": "n4",
+   "parent": "h5",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Public source: Jacobs signed a revised major projects contract with AWE. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "https://www.jacobs.com/newsroom/press-release/awe-and-jacobs-sign-revised-contract-major-projects",
-   "roles": [
-    {
-     "title": "Head of major projects",
-     "kind": "role"
-    },
-    {
-     "title": "Project managers",
-     "kind": "group"
-    }
-   ]
+   "notes": "Public source: Jacobs signed a revised major projects contract with AWE.",
+   "source": "https://www.jacobs.com/newsroom/press-release/awe-and-jacobs-sign-revised-contract-major-projects"
   },
   {
-   "id": "n4c",
+   "id": "h5c",
    "name": "Sustainment delivery partnership",
-   "parent": "n4",
+   "parent": "h5",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Public source: AWE plc 'Sustainment Delivery Partnership' tender, Find a Tender 2024/S 000-040190, tagged with building and facilities management services. Scope not read; check whether it overlaps hard FM. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "https://www.find-tender.service.gov.uk/Notice/040190-2024",
-   "roles": [
-    {
-     "title": "Sustainment partnership lead",
-     "kind": "role"
-    }
-   ]
+   "notes": "Public source: AWE plc 'Sustainment Delivery Partnership' tender, Find a Tender 2024/S 000-040190, tagged with building and facilities management services. Scope not read; check whether it overlaps hard FM.",
+   "source": "https://www.find-tender.service.gov.uk/Notice/040190-2024"
   },
   {
-   "id": "n5",
-   "name": "Commercial and supply chain",
+   "id": "h6",
+   "name": "Head of commercial and supply chain",
    "parent": null,
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Head of commercial and supply chain",
-     "kind": "role"
-    }
-   ]
+   "notes": "Assumed head-of role. The AWE organisation chart is not public, so this title and its place in the structure are not taken from AWE documents. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n5a",
+   "id": "h6a",
    "name": "Contract management",
-   "parent": "n5",
+   "parent": "h6",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Head of contract management",
-     "kind": "role"
-    },
-    {
-     "title": "Commercial managers",
-     "kind": "group"
-    }
-   ]
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n5b",
+   "id": "h6b",
    "name": "Procurement",
-   "parent": "n5",
+   "parent": "h6",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Head of procurement",
-     "kind": "role"
-    },
-    {
-     "title": "Category managers",
-     "kind": "group"
-    }
-   ]
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n5c",
+   "id": "h6c",
    "name": "Spares and materials",
-   "parent": "n5",
+   "parent": "h6",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Public source: a 2023 AWE framework for off-the-shelf spares, tools and consumables supporting site facilities management. Notice not opened. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Find a Tender, AWE spares framework (2023, search result only)",
-   "roles": [
-    {
-     "title": "Spares and materials manager",
-     "kind": "role"
-    },
-    {
-     "title": "Stores and logistics team",
-     "kind": "group"
-    }
-   ]
+   "notes": "Public source: a 2023 AWE framework for off-the-shelf spares, tools and consumables supporting site facilities management. Notice not opened.",
+   "source": "Find a Tender, AWE spares framework (2023, search result only)"
   },
   {
-   "id": "n6",
-   "name": "Corporate services",
+   "id": "h7",
+   "name": "Head of corporate services",
    "parent": null,
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Head of corporate services",
-     "kind": "role"
-    }
-   ]
+   "notes": "Assumed head-of role. The AWE organisation chart is not public, so this title and its place in the structure are not taken from AWE documents. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n6a",
-   "name": "Finance",
-   "parent": "n6",
+   "id": "h7a",
+   "name": "Finance (chief financial officer)",
+   "parent": "h7",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Chief financial officer",
-     "kind": "role"
-    },
-    {
-     "title": "Finance business partners",
-     "kind": "group"
-    }
-   ]
+   "notes": "The Chief Financial Officer sits on the AWE board (public). Other detail assumed.",
+   "source": "https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n6b",
+   "id": "h7b",
    "name": "People",
-   "parent": "n6",
+   "parent": "h7",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Head of people",
-     "kind": "role"
-    }
-   ]
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   },
   {
-   "id": "n6c",
+   "id": "h7c",
    "name": "IT and digital",
-   "parent": "n6",
+   "parent": "h7",
    "sites": [
     "Aldermaston",
     "Burghfield",
     "Blacknest"
    ],
-   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts. Key roles are assumed job titles, not taken from AWE documents.",
-   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance",
-   "roles": [
-    {
-     "title": "Head of IT and digital",
-     "kind": "role"
-    },
-    {
-     "title": "Service desk and infrastructure team",
-     "kind": "group"
-    }
-   ]
+   "notes": "Assumed: the AWE internal organisation chart is not public. This team is a typical function for a nuclear site operator and the likely customer-side owner for hard FM. Check with subject matter experts.",
+   "source": "Assumed structure. Public context: https://www.gov.uk/government/organisations/atomic-weapons-establishment/about/our-governance"
   }
  ],
  "services": [
@@ -945,12 +766,12 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n2b"
+    "h3a"
    ],
    "support": [
-    "n1a1",
-    "n2a",
-    "n2e"
+    "h1a1",
+    "h3d",
+    "h2a"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -966,10 +787,10 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n2b"
+    "h3a"
    ],
    "support": [
-    "n2a"
+    "h3d"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -985,10 +806,10 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n2b"
+    "h3a"
    ],
    "support": [
-    "n2a"
+    "h3d"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -1004,10 +825,10 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n2b"
+    "h3a"
    ],
    "support": [
-    "n3b"
+    "h4b"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -1023,10 +844,10 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n2b"
+    "h3a"
    ],
    "support": [
-    "n3b"
+    "h4b"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -1042,10 +863,10 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n2d"
+    "h3c"
    ],
    "support": [
-    "n2b"
+    "h3a"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -1061,11 +882,11 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n2c"
+    "h3b"
    ],
    "support": [
-    "n2a",
-    "n2e"
+    "h3d",
+    "h2b"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -1081,10 +902,10 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n2c"
+    "h3b"
    ],
    "support": [
-    "n2a"
+    "h3d"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -1100,7 +921,7 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n2c"
+    "h3b"
    ],
    "support": [],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
@@ -1117,10 +938,10 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n2c"
+    "h3b"
    ],
    "support": [
-    "n3b"
+    "h4b"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -1136,7 +957,7 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n2c"
+    "h3b"
    ],
    "support": [],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules. Unsure whether this sits in hard FM or with specialist engineering.",
@@ -1153,10 +974,10 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n2c"
+    "h3b"
    ],
    "support": [
-    "n6c"
+    "h7c"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -1172,10 +993,10 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n3d"
+    "h4d"
    ],
    "support": [
-    "n2c"
+    "h3b"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -1191,10 +1012,10 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n3d"
+    "h4d"
    ],
    "support": [
-    "n2c"
+    "h3b"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules. Boundary to check: the Mitie water network contract covers fire systems on the water network, so internal suppression may differ.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -1210,10 +1031,10 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n3e"
+    "h4e"
    ],
    "support": [
-    "n2c"
+    "h3b"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules. May sit with the security team's own supplier rather than hard FM.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -1229,7 +1050,7 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n2d"
+    "h3c"
    ],
    "support": [],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
@@ -1246,10 +1067,10 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n2d"
+    "h3c"
    ],
    "support": [
-    "n3e"
+    "h4e"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -1265,7 +1086,7 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n2d"
+    "h3c"
    ],
    "support": [],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
@@ -1282,10 +1103,10 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n1a1"
+    "h1a1"
    ],
    "support": [
-    "n4b"
+    "h5b"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules. Threshold between minor works and capital projects to be confirmed.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -1301,11 +1122,11 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n3b"
+    "h4b"
    ],
    "support": [
-    "n1a1",
-    "n2a"
+    "h1a1",
+    "h3d"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -1321,10 +1142,10 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n3b"
+    "h4b"
    ],
    "support": [
-    "n1a1"
+    "h1a1"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules. Boundary to check against the Mitie water network contract.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -1340,10 +1161,10 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n3b"
+    "h4b"
    ],
    "support": [
-    "n1a1"
+    "h1a1"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -1359,11 +1180,11 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n2a"
+    "h2d"
    ],
    "support": [
-    "n1a1",
-    "n2e"
+    "h1a1",
+    "h2"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -1379,10 +1200,10 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n2a"
+    "h3d"
    ],
    "support": [
-    "n6c"
+    "h7c"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -1398,11 +1219,11 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n1a2"
+    "h1a2"
    ],
    "support": [
-    "n1a1",
-    "n2e"
+    "h1a1",
+    "h2"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -1418,11 +1239,11 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n1a2"
+    "h1a2"
    ],
    "support": [
-    "n1a1",
-    "n2e"
+    "h1a1",
+    "h2"
    ],
    "notes": "Assumed: typical hard FM scope. The hard FM service list in the bid documents has not been used. Confirm against the schedules.",
    "source": "Assumed. Industry-standard hard FM scope; incumbent is EMCOR UK per i-FM.net"
@@ -1438,7 +1259,7 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n1a"
+    "h1a"
    ],
    "support": [],
    "notes": "Public source: Mitie won a contract to manage the operation, maintenance and development of private water, wastewater, fire systems and trade waste networks across Aldermaston, Burghfield and Blacknest. Assumed separate from hard FM; confirm.",
@@ -1455,10 +1276,10 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n4b"
+    "h5b"
    ],
    "support": [
-    "n4a"
+    "h5a"
    ],
    "notes": "Public sources: Jacobs major projects contract and the Future Infrastructure Programme. Assumed outside hard FM.",
    "source": "https://www.jacobs.com/newsroom/press-release/awe-and-jacobs-sign-revised-contract-major-projects"
@@ -1474,10 +1295,10 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     "Blacknest"
    ],
    "lead": [
-    "n5c"
+    "h6c"
    ],
    "support": [
-    "n1a1"
+    "h1a1"
    ],
    "notes": "Public source: 2023 AWE framework for off-the-shelf spares, tools and consumables supporting site facilities management. Check whether the hard FM supplier buys through it.",
    "source": "Find a Tender, AWE spares framework (2023, search result only)"
@@ -1492,7 +1313,6 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const str=v=>v==null?"":String(v);
 const uniq=a=>[...new Set(a)];
-const normRoles=a=>(Array.isArray(a)?a:[]).map(r=>typeof r==="string"?{title:r.trim(),kind:"role"}:{title:str(r&&r.title).trim(),kind:/^(group|cluster)/i.test(str(r&&r.kind))?"group":"role"}).filter(r=>r.title);
 const uid=p=>p+Math.random().toString(36).slice(2,8);
 const SCN={in:"In scope",un:"Unclear",out:"Out of scope"};
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -1505,7 +1325,7 @@ function normalise(d){
   d=d&&typeof d==="object"?d:{};
   const notes=[],out={meta:{},sites:[],nodes:[],services:[]};
   const m=d.meta||{};
-  out.meta={title:str(m.title)||"AWE structure and services map",customer:str(m.customer)||"AWE",example:!!m.example,banner:str(m.banner),roles:normRoles(m.roles),updated:str(m.updated)};
+  out.meta={title:str(m.title)||"AWE structure and services map",customer:str(m.customer)||"AWE",example:!!m.example,banner:str(m.banner),rootNote:str(m.rootNote),updated:str(m.updated)};
   const seen=new Set();
   const addSite=s=>{s=str(s).trim();if(s&&!seen.has(s)){seen.add(s);out.sites.push(s)}return s};
   (Array.isArray(d.sites)?d.sites:[]).forEach(addSite);
@@ -1515,7 +1335,7 @@ function normalise(d){
   (Array.isArray(d.nodes)?d.nodes:[]).forEach(n=>{
     const name=str(n&&n.name).trim();if(!name){skipped++;return}
     out.nodes.push({id:mk("n",n.id),name,parent:n.parent?str(n.parent):null,
-      sites:uniq((Array.isArray(n.sites)?n.sites:[]).map(addSite).filter(Boolean)),notes:str(n.notes),source:str(n.source),roles:normRoles(n.roles)});
+      sites:uniq((Array.isArray(n.sites)?n.sites:[]).map(addSite).filter(Boolean)),notes:str(n.notes),source:str(n.source)});
   });
   if(skipped)notes.push(`${skipped} team(s) had no name and were left out.`);
   const nid=new Set(out.nodes.map(n=>n.id)),map=Object.fromEntries(out.nodes.map(n=>[n.id,n]));
@@ -1554,8 +1374,7 @@ const kids=id=>D.nodes.filter(n=>(n.parent||null)===(id||null));
 function descIds(id){const o=new Set();(function f(i){kids(i).forEach(k=>{o.add(k.id);f(k.id)})})(id);return o}
 function walk(p=null,d=0){return kids(p).flatMap(n=>[{n,d},...walk(n.id,d+1)])}
 const svcFor=id=>D.services.filter(s=>s.lead.includes(id)||s.support.includes(id)).map(s=>({s,lead:s.lead.includes(id)}));
-const getRoles=id=>id?byId[id].roles:D.meta.roles;
-const rolesHtml=l=>l&&l.length?`<div class="roles">${l.map(r=>`<span class="role ${r.kind}" title="${r.kind==="group"?"Group of roles":"Role"}">${esc(r.title)}</span>`).join("")}</div>`:"";
+const siteText=o=>!o.sites.length?"No location set":(D.sites.length>1&&D.sites.every(x=>o.sites.includes(x)))?"All sites":o.sites.join(", ");
 const spill=s=>`<span class="scopepill sc-${s.scope}">${SCN[s.scope]}</span>`;
 const names=ids=>ids.map(i=>byId[i]?esc(byId[i].name):"").filter(Boolean).join(", ");
 function act(fn,drawer=true){undo.push(JSON.stringify(D));if(undo.length>60)undo.shift();fn();persist();render(drawer)}
@@ -1566,7 +1385,7 @@ function moveNode(id,tid,mode){
   else{const t=byId[tid];n.parent=t.parent||null;const i=D.nodes.indexOf(t);D.nodes.splice(mode==="before"?i:i+1,0,n)}
 }
 function addNode(parent){
-  const n={id:uid("n"),name:"New team",parent:parent||null,sites:[],notes:"",source:"",roles:[]};
+  const n={id:uid("n"),name:"New team",parent:parent||null,sites:[],notes:"",source:""};
   act(()=>D.nodes.push(n));ui.open={kind:"node",id:n.id};ui.focus=true;render();
 }
 function delNode(id){
@@ -1597,8 +1416,7 @@ function nodeHtml(n,top){
   const sv=ui.showSvc?svcFor(n.id).filter(x=>!ui.scope||x.s.scope===ui.scope):[];
   return `<div class="tn"><div class="nodebox${top?" top":""}${dim?" dim":""}${sel?" sel":""}" draggable="true" data-act="open-node" data-id="${n.id}" data-drop="1">
     <div class="nrow"><button class="nbtn" data-act="open-node" data-id="${n.id}">${esc(n.name)}</button><button class="addc" data-act="add-child" data-id="${n.id}" title="Add a team under ${esc(n.name)}" aria-label="Add a team under ${esc(n.name)}">+</button></div>
-    <span class="site">${n.sites.length?esc(n.sites.join(", ")):"No location set"}</span>
-    ${rolesHtml(n.roles)}
+    <span class="site">${esc(siteText(n))}</span>
     ${sv.length?`<div class="chipwrap">${sv.map(x=>`<span class="sv sc-${x.s.scope} ${x.lead?"lead":"sup"}${x.s.lead.length?"":" nolead"}" data-act="open-service" data-id="${x.s.id}" title="${x.lead?"Leads":"Supports"}: ${SCN[x.s.scope]}${x.s.lead.length?"":". No lead team yet"}. Click to edit">${esc(x.s.name)}</span>`).join("")}</div>`:""}
   </div>${k.length?`<div class="kids">${k.map(c=>nodeHtml(c,false)).join("")}</div>`:""}</div>`;
 }
@@ -1630,10 +1448,12 @@ function viewStructure(){
   return `
   <div class="card">
     ${tops.length?`<div class="treewrap"><div class="tree">
-      <div class="nodebox root" data-act="open-root" data-drop="1" data-id="" tabindex="0"><b>${esc(D.meta.customer)}</b><span class="site">Top of the organisation (click to edit)</span>${rolesHtml(D.meta.roles)}</div><div class="vline"></div>
-      <div class="divrow">${tops.map((t,i)=>`<div class="divcol" style="--c:var(--d${i%11})">${nodeHtml(t,true)}</div>`).join("")}</div>
+      <div class="nodebox root" data-act="open-root" data-drop="1" data-id="" tabindex="0"><b>${esc(D.meta.customer)}</b><span class="site">${esc(D.meta.rootNote||"Top of the organisation (click to edit)")}</span></div><div class="vline"></div>
+      <div class="divrow">${tops.map((t,i)=>`<div class="divcol" style="--c:var(--d${i%11});--cf:var(--df${i%11})">${nodeHtml(t,true)}</div>`).join("")}</div>
     </div></div>`:`<div class="empty">There are no teams yet.<br><button class="abtn pri" data-act="add-top">Add the first top-level area</button><br>or use Save and load to load data.</div>`}
-  </div>`;
+  </div>
+  ${tops.length?`<div class="resp">${tops.map((t,i)=>{const ids=descIds(t.id);ids.add(t.id);const sv=D.services.filter(x=>x.lead.some(l=>ids.has(l)));
+    return `<div class="respcard" style="--c:var(--d${i%11})"><h4>${esc(t.name)}</h4>${sv.length?`<ul>${sv.map(x=>`<li class="sc-${x.scope}" data-act="open-service" data-id="${x.id}" tabindex="0" role="button">${esc(x.name)}${x.scope==="out"?' <span class="site" style="display:inline">(out of scope)</span>':x.scope==="un"?' <span class="site" style="display:inline">(unclear)</span>':""}</li>`).join("")}</ul>`:`<p class="none">No service lines led from here yet.</p>`}</div>`}).join("")}</div>`:""}`;
 }
 function chipsFor(id){
   return svcFor(id).filter(x=>!ui.scope||x.s.scope===ui.scope).map(x=>`<span class="sv sc-${x.s.scope} ${x.lead?"lead":"sup"}${x.s.lead.length?"":" nolead"}" data-act="open-service" data-id="${x.s.id}" title="${x.lead?"Leads":"Supports"}: ${SCN[x.s.scope]}${x.s.lead.length?"":". No lead team yet"}. Click to edit">${esc(x.s.name)}</span>`).join("");
@@ -1642,7 +1462,7 @@ function teamBox(n){
   const k=kids(n.id),dim=M&&!M.has(n.id),sel=ui.open&&ui.open.kind==="node"&&ui.open.id===n.id,c=chipsFor(n.id);
   return `<div class="teambox${dim?" dim":""}${sel?" sel":""}" draggable="true" data-act="open-node" data-id="${n.id}" data-drop="1">
     <div class="nrow"><button class="nbtn" data-act="open-node" data-id="${n.id}">${esc(n.name)}</button><button class="addc" data-act="add-child" data-id="${n.id}" title="Add a team under ${esc(n.name)}" aria-label="Add a team under ${esc(n.name)}">+</button></div>
-    <span class="site">${n.sites.length?esc(n.sites.join(", ")):"No location set"}</span>
+    <span class="site">${esc(siteText(n))}</span>
     ${c?`<div class="chipwrap">${c}</div>`:`<div class="none">No services mapped</div>`}
     ${k.length?`<div class="subteams">${k.map(teamBox).join("")}</div>`:""}</div>`;
 }
@@ -1669,23 +1489,18 @@ function viewSites(){
 }
 function siteToggles(kind,o){return D.sites.length?`<div class="drow">${D.sites.map(s=>`<button class="chip" data-act="tog-site" data-kind="${kind}" data-id="${o.id}" data-site="${esc(s)}" aria-pressed="${o.sites.includes(s)}">${esc(s)}</button>`).join("")}</div>`:`<p class="hint">No locations yet. Add them on the Locations tab.</p>`}
 function mapSel(sid,nid,v){return `<select data-f="map" data-sid="${sid}" data-nid="${nid}" aria-label="Role"><option value="">Not involved</option><option value="lead"${v==="lead"?" selected":""}>Leads</option><option value="sup"${v==="sup"?" selected":""}>Supports</option></select>`}
-function roleEditor(id){
-  const l=getRoles(id);
-  return `<h4>Key roles</h4><p class="hint">Single roles, or a group of roles such as a team of supervisors.</p>${l.map((r,i)=>`<div class="mrow"><input type="text" value="${esc(r.title)}" data-f="role-title" data-id="${id}" data-i="${i}" aria-label="Role title" style="flex:1"><select data-f="role-kind" data-id="${id}" data-i="${i}" aria-label="Role or group"><option value="role"${r.kind==="role"?" selected":""}>Role</option><option value="group"${r.kind==="group"?" selected":""}>Group of roles</option></select><button class="abtn" data-act="del-role" data-id="${id}" data-i="${i}" aria-label="Remove role">×</button></div>`).join("")}<div class="drow"><button class="abtn" data-act="add-role" data-id="${id}">Add role</button></div>`;
-}
 function drawer(){
   const o=ui.open,el=$("#drawer");
   if(!o||(o.kind==="node"&&!byId[o.id])||(o.kind==="service"&&!svcById[o.id])){ui.open=null;el.classList.add("hidden");el.innerHTML="";return}
   el.classList.remove("hidden");
   const close=`<button class="x" data-act="close" aria-label="Close">×</button>`;
-  if(o.kind==="root"){el.innerHTML=`${close}<h3>Organisation</h3><label class="fld" for="f-root">Organisation name</label><input type="text" id="f-root" data-f="root-name" value="${esc(D.meta.customer)}">${roleEditor("")}`;return}
+  if(o.kind==="root"){el.innerHTML=`${close}<h3>Organisation</h3><label class="fld" for="f-root">Organisation name</label><input type="text" id="f-root" data-f="root-name" value="${esc(D.meta.customer)}"><label class="fld" for="f-rootnote">Line under the name (for example a job title)</label><input type="text" id="f-rootnote" data-f="root-note" value="${esc(D.meta.rootNote)}">`;return}
   if(o.kind==="node"){
     const n=byId[o.id],bad=descIds(n.id);bad.add(n.id);
     const po=`<option value="">(Top level)</option>`+walk().filter(x=>!bad.has(x.n.id)).map(x=>`<option value="${x.n.id}"${n.parent===x.n.id?" selected":""}>${" ".repeat(x.d)}${esc(x.n.name)}</option>`).join("");
     el.innerHTML=`${close}<h3>Edit team</h3>
     <label class="fld" for="f-name">Name</label><input type="text" id="f-name" data-f="node-name" data-id="${n.id}" value="${esc(n.name)}">
     <span class="fld">Locations</span>${siteToggles("node",n)}
-    ${roleEditor(n.id)}
     <label class="fld" for="f-par">Sits under</label><select id="f-par" data-f="node-parent" data-id="${n.id}">${po}</select>
     <label class="fld" for="f-notes">Notes</label><textarea id="f-notes" data-f="node-notes" data-id="${n.id}">${esc(n.notes)}</textarea>
     <label class="fld" for="f-src">Source (document and section)</label><input type="text" id="f-src" data-f="node-source" data-id="${n.id}" value="${esc(n.source)}">
@@ -1789,8 +1604,6 @@ document.addEventListener("click",e=>{
     case"add-site":{const v=($("#newsite").value||"").trim();if(v&&!D.sites.includes(v))act(()=>D.sites.push(v));break}
     case"del-site":{const s=a.dataset.site;if(confirm(`Remove the location "${s}" from the list and from every team and service line? You can undo this.`))
       act(()=>{D.sites=D.sites.filter(x=>x!==s);D.nodes.forEach(n=>n.sites=n.sites.filter(x=>x!==s));D.services.forEach(n=>n.sites=n.sites.filter(x=>x!==s))});break}
-    case"add-role":act(()=>{getRoles(id).push({title:"New role",kind:"role"})});break;
-    case"del-role":act(()=>{getRoles(id).splice(+a.dataset.i,1)});break;
     case"dismiss":pendingNotes=[];render(false);break;
     case"undo":if(undo.length){D=JSON.parse(undo.pop());persist();render()}break;
     case"print":window.print();break;
@@ -1811,8 +1624,6 @@ document.addEventListener("change",e=>{
   const v=t.value;
   switch(f){
     case"node-name":act(()=>{byId[id].name=v.trim()||"Unnamed team"},false);break;
-    case"role-title":act(()=>{getRoles(id)[+t.dataset.i].title=v.trim()||"Role"},false);break;
-    case"role-kind":act(()=>{getRoles(id)[+t.dataset.i].kind=v},false);break;
     case"node-notes":act(()=>{byId[id].notes=v},false);break;
     case"node-source":act(()=>{byId[id].source=v},false);break;
     case"node-parent":act(()=>moveNode(id,v,"in"));break;
@@ -1822,6 +1633,7 @@ document.addEventListener("change",e=>{
     case"svc-scope":act(()=>{svcById[id].scope=v},false);break;
     case"svc-notes":act(()=>{svcById[id].notes=v},false);break;
     case"svc-source":act(()=>{svcById[id].source=v},false);break;
+    case"root-note":act(()=>{D.meta.rootNote=v.trim()},false);break;
     case"root-name":act(()=>{D.meta.customer=v.trim()||"Organisation"},false);break;
     case"hl":ui.hl=v;render(false);break;
     case"site-rename":{const old=t.dataset.site,nv=v.trim();
