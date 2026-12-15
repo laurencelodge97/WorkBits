@@ -207,6 +207,8 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
       <button data-view="sites" aria-pressed="false">Locations</button>
     </div>
     <span class="sp"></span>
+    <button class="btn" data-act="add-top">Add area</button>
+    <button class="btn" data-act="add-svc">Add service</button>
     <button class="btn" id="undo" data-act="undo" disabled>Undo</button>
     <button class="btn" data-act="print">Print</button>
     <button class="btn" id="theme">Light / dark</button>
@@ -770,16 +772,13 @@ function toolbarHtml(tree){
 function viewStructure(){
   M=computeMatch();
   const tops=kids(null);
-  return tilesHtml()+toolbarHtml(true)+`
+  return `
   <div class="card">
-    <h3>Organisation structure</h3>
-    <p>Each box is a team. Click a box to edit it. Drag a box onto another box to move it underneath, or onto the top or bottom edge of a box to reorder. Turn on "Show service lines on boxes" to see what each team delivers.</p>
     ${tops.length?`<div class="treewrap"><div class="tree">
       <div class="nodebox root" data-act="open-root" data-drop="1" data-id="" tabindex="0"><b>${esc(D.meta.customer)}</b><span class="site">Top of the organisation (click to rename)</span></div><div class="vline"></div>
       <div class="divrow">${tops.map((t,i)=>`<div class="divcol" style="--c:var(--d${i%11})">${nodeHtml(t,true)}</div>`).join("")}</div>
     </div></div>`:`<div class="empty">There are no teams yet.<br><button class="abtn pri" data-act="add-top">Add the first top-level area</button><br>or use Save and load to load data.</div>`}
-  </div>
-  <div class="legend"><span><i style="--c:var(--d1)"></i>In scope</span><span><i style="--c:var(--d4)"></i>Unclear</span><span><i style="--c:var(--d6)"></i>Out of scope</span><span>Solid chip: leads. Dashed chip: supports.</span></div>`;
+  </div>`;
 }
 function chipsFor(id){
   return svcFor(id).filter(x=>!ui.scope||x.s.scope===ui.scope).map(x=>`<span class="sv sc-${x.s.scope} ${x.lead?"lead":"sup"}${x.s.lead.length?"":" nolead"}" data-act="open-service" data-id="${x.s.id}" title="${x.lead?"Leads":"Supports"}: ${SCN[x.s.scope]}${x.s.lead.length?"":". No lead team yet"}. Click to edit">${esc(x.s.name)}</span>`).join("");
@@ -795,10 +794,8 @@ function teamBox(n){
 function viewServices(){
   M=computeMatch();
   const tops=kids(null),un=D.services.filter(x=>!x.lead.length&&!x.support.length);
-  return tilesHtml()+toolbarHtml(false)+`
+  return `
   <div class="card">
-    <h3>Service lines by team</h3>
-    <p>Each box lists the service lines that team delivers. Click a team to edit it, or click a service chip to edit that service line. Solid chips lead, dashed chips support.</p>
     ${tops.length?`<div class="nest">${tops.map((t,i)=>{const c=chipsFor(t.id),dim=M&&!M.has(t.id),k=kids(t.id);
       return `<div class="nestdiv${dim?" dim":""}" style="--c:var(--d${i%11})" draggable="true" data-id="${t.id}" data-drop="1">
         <h4><button class="nbtn" data-act="open-node" data-id="${t.id}">${esc(t.name)}</button><span>${descIds(t.id).size} teams</span><button class="addc" data-act="add-child" data-id="${t.id}" title="Add a team under ${esc(t.name)}" aria-label="Add a team under ${esc(t.name)}">+</button></h4>
