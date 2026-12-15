@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tool name</title>
+<style>
+/* VIVO internal tool starter. Tokens first, then components. See README.md for the rules. */
+:root{
+  --brand:#84329B; --brand-text:#84329B; --brand-soft:#f1e7f5;
+  --bg:#f8f8f6; --surface:#ffffff; --raised:#f3f2f0; --fg:#101820; --muted:#555b62; --faint:#8a8d8f;
+  --line:#e4e3e1; --line-soft:#eeedeb; --ink:#84329B; --ink-fg:#ffffff; --focus:#84329B;
+  --clash:#ef3340; --clash-soft:#fde3e6; --clash-fg:#7a0f1a;
+  --note-bg:#efe9d8; --note-fg:#4a3f1f;
+  --h0:#f3f2f0; --h1:#eddcf2; --h2:#d7b3e2; --h3:#b878cd; --h4:#84329b; --h5:#55196b; --hfg:#3d1049;
+  --d0:#002855; --df0:#fff; --d1:#005151; --df1:#fff; --d2:#84329b; --df2:#fff; --d3:#00a7b5; --df3:#101820;
+  --d4:#84754e; --df4:#fff; --d5:#5a7db0; --df5:#101820; --d6:#8a8d8f; --df6:#101820; --d7:#8b634b; --df7:#fff;
+  --d8:#5fa39a; --df8:#101820; --d9:#101820; --df9:#fff; --d10:#b27dc3; --df10:#101820;
+  --shadow:0 10px 40px rgba(16,24,32,.18); --radius:10px;
+  --font:"Codec Pro","Codec Cold","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --brand-text:#d3a4e0; --brand-soft:#2a1d32;
+  --bg:#101820; --surface:#18222d; --raised:#1e2a36; --fg:#f2f3f4; --muted:#a4acb4; --faint:#6f7a85;
+  --line:#2b3947; --line-soft:#223040; --focus:#d3a4e0;
+  --clash-soft:#4a1d25; --clash-fg:#ffd5d9; --note-bg:#3a3422; --note-fg:#eadfb8;
+  --h0:#1e2a36; --h1:#35243d; --h2:#5b3569; --h3:#8d4aa6; --h4:#a95cc2; --h5:#c47fdc; --hfg:#f3e3f8;
+  --d0:#4f86c6; --d1:#3fa39a; --d2:#b568cc; --d3:#00a7b5; --d4:#c2ab6f; --d5:#86a6d6; --d6:#a3a6a8; --d7:#c08a6b; --d8:#86c4bb; --d9:#c9cdd1; --d10:#d3a4e0;
+  --df0:#101820; --df1:#101820; --df2:#101820; --df3:#101820; --df4:#101820; --df5:#101820; --df6:#101820; --df7:#101820; --df8:#101820; --df9:#101820; --df10:#101820;
+  --shadow:0 10px 40px rgba(0,0,0,.6); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --brand-text:#d3a4e0; --brand-soft:#2a1d32;
+  --bg:#101820; --surface:#18222d; --raised:#1e2a36; --fg:#f2f3f4; --muted:#a4acb4; --faint:#6f7a85;
+  --line:#2b3947; --line-soft:#223040; --focus:#d3a4e0;
+  --clash-soft:#4a1d25; --clash-fg:#ffd5d9; --note-bg:#3a3422; --note-fg:#eadfb8;
+  --h0:#1e2a36; --h1:#35243d; --h2:#5b3569; --h3:#8d4aa6; --h4:#a95cc2; --h5:#c47fdc; --hfg:#f3e3f8;
+  --d0:#4f86c6; --d1:#3fa39a; --d2:#b568cc; --d3:#00a7b5; --d4:#c2ab6f; --d5:#86a6d6; --d6:#a3a6a8; --d7:#c08a6b; --d8:#86c4bb; --d9:#c9cdd1; --d10:#d3a4e0;
+  --df0:#101820; --df1:#101820; --df2:#101820; --df3:#101820; --df4:#101820; --df5:#101820; --df6:#101820; --df7:#101820; --df8:#101820; --df9:#101820; --df10:#101820;
+  --shadow:0 10px 40px rgba(0,0,0,.6); color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.hidden{display:none!important}
+
+/* Purple header band: logo, divider, title, pill tabs, actions */
+header{position:sticky;top:0;z-index:30}
+.bar1{background:#84329b;color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 20px}
+.logo{display:block;height:26px;aspect-ratio:600/173;color:#fff;flex:none;background:currentColor;-webkit-mask:url(/*LOGO*/) center/contain no-repeat;mask:url(/*LOGO*/) center/contain no-repeat}
+h1{display:flex;align-items:center;gap:16px;font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em}
+h1 .ttl{display:block;padding-left:16px;border-left:1.5px solid rgba(255,255,255,.6)}
+h1 small{display:block;font-size:12px;font-weight:500;color:rgba(255,255,255,.85);letter-spacing:0;margin-top:1px}
+.tabs{display:inline-flex;max-width:100%;overflow-x:auto;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px;gap:2px}
+.tabs button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-weight:600;color:#fff;white-space:nowrap}
+.tabs button[aria-pressed="true"]{background:#fff;color:#84329b}
+.sp{flex:1}
+.btn{border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:8px;padding:7px 12px;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.btn:hover{background:rgba(255,255,255,.16)}
+.btn.pri{background:#fff;color:#84329b;border-color:#fff}
+.bar1 :focus-visible{outline-color:#fff}
+
+/* Page */
+main{padding:16px 20px;display:grid;gap:14px}
+.banner{background:var(--note-bg);color:var(--note-fg);padding:7px 20px;font-size:13px}
+.tiles{display:flex;flex-wrap:wrap;gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:8px 14px;min-width:150px}
+.tile b{display:block;font-size:19px;color:var(--brand-text);line-height:1.25}
+.tile span{color:var(--muted);font-size:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.card h3{margin:0;font-size:18px}.card p{margin:6px 0 10px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-weight:600;font-size:13px}
+.chip:hover{background:var(--raised)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--ink-fg);border-color:var(--ink)}
+.pill{font-size:10px;font-weight:700;border-radius:4px;padding:0 6px;line-height:16px;letter-spacing:.04em;color:var(--brand-text);border:1px solid var(--brand-text)}
+.group-head{display:flex;align-items:center;gap:8px;padding:6px 14px;background:var(--raised);border-top:1px solid var(--line);font-weight:700;font-size:12px}
+.group-head .dot{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.bar{display:flex;align-items:center;height:24px;border-radius:7px;padding:0 8px;font-weight:600;font-size:12px;background:color-mix(in srgb,var(--c) 24%,transparent);box-shadow:inset 0 0 0 1.5px var(--c)}
+footer{padding:8px 20px 28px;color:var(--muted);font-size:12px;display:flex;align-items:center;gap:12px}
+footer .logo{height:14px;color:var(--brand-text)}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar1">
+    <h1><span class="logo" role="img" aria-label="VIVO"></span><span class="ttl">Tool name<small>One-line description or date range</small></span></h1>
+    <div class="tabs" role="group" aria-label="View">
+      <button data-view="one" aria-pressed="true">First tab</button>
+      <button data-view="two" aria-pressed="false">Second tab</button>
+    </div>
+    <span class="sp"></span>
+    <button class="btn" id="theme">Light / dark</button>
+    <button class="btn pri">Primary action</button>
+  </div>
+</header>
+<main>
+  <div class="tiles">
+    <div class="tile"><b>12</b><span>headline number</span></div>
+    <div class="tile"><b>Stores</b><span>most affected area</span></div>
+  </div>
+  <div class="card">
+    <h3>Card heading in sentence case</h3>
+    <p>Explain what the chart or table shows in one or two plain sentences.</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="chip" aria-pressed="true">Selected</button><button class="chip" aria-pressed="false">Not selected</button>
+    </div>
+    <div class="group-head" style="--c:var(--d1)"><span class="dot"></span>Operations <span style="font-weight:500;color:var(--muted)">2 items</span></div>
+    <div style="padding:8px 14px"><div class="bar" style="--c:var(--d1)">Bar in department colour <span class="pill" style="margin-left:8px">COMMS</span></div></div>
+  </div>
+</main>
+<footer><span class="logo" role="img" aria-label="VIVO"></span><span>Built for Change</span></footer>
+<script>
+document.getElementById("theme").onclick=()=>{
+  const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+  r.dataset.theme=dark?"light":"dark";
+};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+});
+</script>
+</body>
+</html>
