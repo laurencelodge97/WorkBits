@@ -177,6 +177,24 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
 .sv[data-act]{cursor:pointer}
 .sv.nolead{border-color:var(--clash);color:var(--clash-fg);background:var(--clash-soft)}
 
+.nest{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;align-items:start}
+.nestdiv{border:1.5px solid var(--c);border-radius:var(--radius);background:color-mix(in srgb,var(--c) 8%,var(--surface));padding:10px}
+.nestdiv h4{margin:0 0 8px;font-size:14px;display:flex;align-items:baseline;gap:8px}
+.nestdiv h4 .nbtn{font-size:14px;flex:1}
+.nestdiv h4 span{font-weight:500;font-size:12px;color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:8px}
+.teambox{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px;cursor:pointer}
+.teambox:hover{background:var(--raised)}
+.teambox.sel{outline:2px solid var(--focus);outline-offset:1px}
+.teambox.dim,.nestdiv.dim{opacity:.35}
+.teambox:hover .addc,.nestdiv h4:hover .addc{opacity:1}
+.subteams{margin-top:8px;display:flex;flex-direction:column;gap:6px;padding-left:8px;border-left:2px solid var(--line)}
+.none{font-size:11px;color:var(--faint);margin-top:6px}
+.teambox.drop-in,.nestdiv.drop-in{box-shadow:0 0 0 2px var(--focus)}
+.teambox.drop-before{box-shadow:0 -4px 0 0 var(--focus)}
+.teambox.drop-after{box-shadow:0 4px 0 0 var(--focus)}
+.teambox.dragging,.nestdiv.dragging{opacity:.5}
+
 </style>
 </head>
 <body>
@@ -185,6 +203,7 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
     <h1><span class="logo" role="img" aria-label="VIVO"></span><span class="ttl" id="ttl" data-dyn>AWE structure and services map</span></h1>
     <div class="tabs" role="group" aria-label="View">
       <button data-view="structure" aria-pressed="true">Structure</button>
+      <button data-view="services" aria-pressed="false">Service lines</button>
       <button data-view="sites" aria-pressed="false">Locations</button>
     </div>
     <span class="sp"></span>
@@ -666,7 +685,7 @@ function normalise(d){
 
 /* ---------- state ---------- */
 let D,undo=[],byId={},svcById={},dragId=null,dropT=null,storeKey="",M=null,pendingNotes=[];
-const ui={tab:"structure",site:"",scope:"",hl:"",showSvc:true,open:null,focus:false};
+const ui={tab:"structure",site:"",scope:"",hl:"",showSvc:false,open:null,focus:false};
 const raw=$("#awe-data").textContent;
 let parsed=null;
 try{parsed=JSON.parse(raw)}catch(e){pendingNotes.push("The data inside this file could not be read ("+e.message+"). The map has been left blank. Use Save and load to load a data file.")}
@@ -726,36 +745,68 @@ function nodeHtml(n,top){
     ${sv.length?`<div class="chipwrap">${sv.map(x=>`<span class="sv sc-${x.s.scope} ${x.lead?"lead":"sup"}${x.s.lead.length?"":" nolead"}" data-act="open-service" data-id="${x.s.id}" title="${x.lead?"Leads":"Supports"}: ${SCN[x.s.scope]}${x.s.lead.length?"":". No lead team yet"}. Click to edit">${esc(x.s.name)}</span>`).join("")}</div>`:""}
   </div>${k.length?`<div class="kids">${k.map(c=>nodeHtml(c,false)).join("")}</div>`:""}</div>`;
 }
-function viewStructure(){
-  M=computeMatch();
+function tilesHtml(){
   const tops=kids(null),cnt=k=>D.services.filter(s=>s.scope===k).length,nolead=D.services.filter(s=>!s.lead.length).length;
-  const filtering=ui.site||ui.scope||ui.hl;
   return `<div class="tiles">
     <div class="tile"><b class="num">${D.nodes.length}</b><span>teams in the structure</span></div>
     <div class="tile"><b class="num">${tops.length}</b><span>top-level areas</span></div>
     <div class="tile"><b class="num">${D.services.length}</b><span>service lines</span></div>
     <div class="tile"><b class="num">${cnt("in")} / ${cnt("un")} / ${cnt("out")}</b><span>in scope / unclear / out of scope</span></div>
     <div class="tile${nolead?" bad":""}"><b class="num">${nolead}</b><span>service lines with no lead team</span></div>
-  </div>
-  <div class="card toolbar">
+  </div>`;
+}
+function toolbarHtml(tree){
+  const filtering=ui.site||ui.scope||ui.hl;
+  return `<div class="card toolbar">
     <div class="frow"><span class="lbl">Location</span>${chips(D.sites.map(s=>[s,s]),ui.site,"filter-site","All")}</div>
     <div class="frow"><span class="lbl">Service scope</span>${chips([["in","In scope"],["un","Unclear"],["out","Out of scope"]],ui.scope,"filter-scope","All")}</div>
     <div class="frow"><span class="lbl">Highlight service</span>
       <select data-f="hl" aria-label="Highlight a service line"><option value="">None</option>${D.services.map(s=>`<option value="${s.id}"${ui.hl===s.id?" selected":""}>${esc(s.name)}</option>`).join("")}</select>
-      <button class="chip" data-act="toggle-svc" aria-pressed="${ui.showSvc}">Show service lines on boxes</button>
+      ${tree?`<button class="chip" data-act="toggle-svc" aria-pressed="${ui.showSvc}">Show service lines on boxes</button>`:""}
       ${filtering?`<button class="abtn" data-act="reset-filters">Clear filters</button>`:""}
       <span class="sp"></span><button class="abtn" data-act="add-svc">Add service line</button><button class="abtn pri" data-act="add-top">Add top-level area</button></div>
-  </div>
+  </div>`;
+}
+function viewStructure(){
+  M=computeMatch();
+  const tops=kids(null);
+  return tilesHtml()+toolbarHtml(true)+`
   <div class="card">
     <h3>Organisation structure</h3>
-    <p>Each box is a team. Click a box to edit it. Drag a box onto another box to move it underneath, or onto the top or bottom edge of a box to reorder. Chips show the service lines each team delivers: solid means it leads, dashed means it supports.</p>
+    <p>Each box is a team. Click a box to edit it. Drag a box onto another box to move it underneath, or onto the top or bottom edge of a box to reorder. Turn on "Show service lines on boxes" to see what each team delivers.</p>
     ${tops.length?`<div class="treewrap"><div class="tree">
       <div class="nodebox root" data-act="open-root" data-drop="1" data-id="" tabindex="0"><b>${esc(D.meta.customer)}</b><span class="site">Top of the organisation (click to rename)</span></div><div class="vline"></div>
       <div class="divrow">${tops.map((t,i)=>`<div class="divcol" style="--c:var(--d${i%11})">${nodeHtml(t,true)}</div>`).join("")}</div>
     </div></div>`:`<div class="empty">There are no teams yet.<br><button class="abtn pri" data-act="add-top">Add the first top-level area</button><br>or use Save and load to load data.</div>`}
   </div>
-  ${(()=>{const un=D.services.filter(x=>!x.lead.length&&!x.support.length);return un.length?`<div class="card"><h3>Service lines not on any team yet</h3><p>Click one to edit it and choose which teams lead or support it.</p><div class="chipwrap">${un.map(x=>`<span class="sv sc-${x.scope} nolead" data-act="open-service" data-id="${x.id}" title="Click to edit">${esc(x.name)}</span>`).join("")}</div></div>`:""})()}
-  <div class="legend"><span><i style="--c:var(--d1)"></i>In scope</span><span><i style="--c:var(--d4)"></i>Unclear</span><span><i style="--c:var(--d6)"></i>Out of scope</span><span>Solid chip: leads. Dashed chip: supports. Red outline: no lead team yet. Click a chip to edit the service line.</span></div>`;
+  <div class="legend"><span><i style="--c:var(--d1)"></i>In scope</span><span><i style="--c:var(--d4)"></i>Unclear</span><span><i style="--c:var(--d6)"></i>Out of scope</span><span>Solid chip: leads. Dashed chip: supports.</span></div>`;
+}
+function chipsFor(id){
+  return svcFor(id).filter(x=>!ui.scope||x.s.scope===ui.scope).map(x=>`<span class="sv sc-${x.s.scope} ${x.lead?"lead":"sup"}${x.s.lead.length?"":" nolead"}" data-act="open-service" data-id="${x.s.id}" title="${x.lead?"Leads":"Supports"}: ${SCN[x.s.scope]}${x.s.lead.length?"":". No lead team yet"}. Click to edit">${esc(x.s.name)}</span>`).join("");
+}
+function teamBox(n){
+  const k=kids(n.id),dim=M&&!M.has(n.id),sel=ui.open&&ui.open.kind==="node"&&ui.open.id===n.id,c=chipsFor(n.id);
+  return `<div class="teambox${dim?" dim":""}${sel?" sel":""}" draggable="true" data-act="open-node" data-id="${n.id}" data-drop="1">
+    <div class="nrow"><button class="nbtn" data-act="open-node" data-id="${n.id}">${esc(n.name)}</button><button class="addc" data-act="add-child" data-id="${n.id}" title="Add a team under ${esc(n.name)}" aria-label="Add a team under ${esc(n.name)}">+</button></div>
+    <span class="site">${n.sites.length?esc(n.sites.join(", ")):"No location set"}</span>
+    ${c?`<div class="chipwrap">${c}</div>`:`<div class="none">No services mapped</div>`}
+    ${k.length?`<div class="subteams">${k.map(teamBox).join("")}</div>`:""}</div>`;
+}
+function viewServices(){
+  M=computeMatch();
+  const tops=kids(null),un=D.services.filter(x=>!x.lead.length&&!x.support.length);
+  return tilesHtml()+toolbarHtml(false)+`
+  <div class="card">
+    <h3>Service lines by team</h3>
+    <p>Each box lists the service lines that team delivers. Click a team to edit it, or click a service chip to edit that service line. Solid chips lead, dashed chips support.</p>
+    ${tops.length?`<div class="nest">${tops.map((t,i)=>{const c=chipsFor(t.id),dim=M&&!M.has(t.id),k=kids(t.id);
+      return `<div class="nestdiv${dim?" dim":""}" style="--c:var(--d${i%11})" draggable="true" data-id="${t.id}" data-drop="1">
+        <h4><button class="nbtn" data-act="open-node" data-id="${t.id}">${esc(t.name)}</button><span>${descIds(t.id).size} teams</span><button class="addc" data-act="add-child" data-id="${t.id}" title="Add a team under ${esc(t.name)}" aria-label="Add a team under ${esc(t.name)}">+</button></h4>
+        ${c?`<div class="chipwrap" style="margin:0 0 8px">${c}</div>`:""}
+        <div class="stack">${k.map(teamBox).join("")}</div></div>`}).join("")}</div>`:`<div class="empty">There are no teams yet.<br><button class="abtn pri" data-act="add-top">Add the first top-level area</button></div>`}
+  </div>
+  ${un.length?`<div class="card"><h3>Service lines not on any team yet</h3><p>Click one to edit it and choose which teams lead or support it.</p><div class="chipwrap">${un.map(x=>`<span class="sv sc-${x.scope} nolead" data-act="open-service" data-id="${x.id}" title="Click to edit">${esc(x.name)}</span>`).join("")}</div></div>`:""}
+  <div class="legend"><span><i style="--c:var(--d1)"></i>In scope</span><span><i style="--c:var(--d4)"></i>Unclear</span><span><i style="--c:var(--d6)"></i>Out of scope</span><span>Red outline: no lead team yet.</span></div>`;
 }
 function viewSites(){
   return `<div class="card"><h3>Locations</h3><p>The sites and places where teams are based and services are delivered. Renaming a location updates every team and service line that uses it.</p>
@@ -808,7 +859,7 @@ function render(drawerToo=true){
   $("#undo").disabled=!undo.length;
   const nt=$("#notice");nt.classList.toggle("hidden",!pendingNotes.length);
   nt.innerHTML=pendingNotes.length?`<ul>${pendingNotes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button class="abtn" data-act="dismiss">Dismiss</button>`:"";
-  $("#view").innerHTML=ui.tab==="structure"?viewStructure():viewSites();
+  $("#view").innerHTML=ui.tab==="structure"?viewStructure():ui.tab==="services"?viewServices():viewSites();
   if(drawerToo)drawer();
   document.body.classList.toggle("dr",!!ui.open);
 }
@@ -923,13 +974,13 @@ document.addEventListener("keydown",e=>{
 });
 /* drag and drop */
 const clr=()=>$$(".drop-in,.drop-before,.drop-after").forEach(x=>x.classList.remove("drop-in","drop-before","drop-after"));
-document.addEventListener("dragstart",e=>{const b=e.target.closest&&e.target.closest(".nodebox[draggable]");if(!b)return;dragId=b.dataset.id;e.dataTransfer.setData("text/plain",dragId);e.dataTransfer.effectAllowed="move";b.classList.add("dragging")});
+document.addEventListener("dragstart",e=>{const b=e.target.closest&&e.target.closest("[draggable][data-id]");if(!b)return;dragId=b.dataset.id;e.dataTransfer.setData("text/plain",dragId);e.dataTransfer.effectAllowed="move";b.classList.add("dragging")});
 document.addEventListener("dragover",e=>{
   if(!dragId)return;const b=e.target.closest("[data-drop]");if(!b)return;
   const tid=b.dataset.id||"";
   if(tid===dragId||(tid&&descIds(dragId).has(tid)))return;
   let mode="in";
-  if(tid){const r=b.getBoundingClientRect(),y=(e.clientY-r.top)/r.height;mode=y<.22?"before":y>.78?"after":"in"}
+  if(tid&&!b.classList.contains("nestdiv")){const r=b.getBoundingClientRect(),y=(e.clientY-r.top)/r.height;mode=y<.22?"before":y>.78?"after":"in"}
   e.preventDefault();clr();b.classList.add("drop-"+mode);dropT={tid,mode};
 });
 document.addEventListener("drop",e=>{if(!dragId||!dropT)return;e.preventDefault();const d=dragId,t=dropT;clr();dragId=null;dropT=null;act(()=>moveNode(d,t.tid,t.mode))});
