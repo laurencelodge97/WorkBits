@@ -237,6 +237,40 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
 .tn>.nodebox.top{padding:9px 30px}
 .tn>.nodebox.top .addc{right:6px;top:8px}
 .tn>.nodebox.top .nrow{position:static}
+/* free-form canvas */
+.cvbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:10px}
+.cvbar .abtn{padding:4px 10px}
+.cvbar .hint{flex-basis:100%;margin:0}
+.zl{min-width:44px;text-align:center;font-weight:700;font-size:12px}
+.cvwrap{overflow:auto;border:1px solid var(--line-soft);border-radius:8px;background:var(--bg);max-height:74vh;min-height:320px}
+.cvspace{position:relative}
+.cv{position:absolute;left:0;top:0;transform-origin:0 0}
+.cvsvg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
+.cvsvg .ln{fill:none;stroke:var(--muted);stroke-width:2}
+.cvsvg .ln.dash{stroke-dasharray:6 5}
+.cvsvg .ln.sel{stroke:var(--focus);stroke-width:3.5}
+.cvsvg .ln.tmp{stroke:var(--focus)}
+.cvsvg .hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
+.cb{position:absolute;width:200px;border-radius:8px;padding:8px 10px;cursor:grab;user-select:none;touch-action:none;z-index:2;box-sizing:border-box}
+.cb b{display:block;font-size:13px}
+.cb .site{display:block;font-size:11px;opacity:.85}
+.cb.tint{background:color-mix(in srgb,var(--c) 14%,var(--surface));border:1.5px solid var(--c);border-left-width:4px;color:var(--fg)}
+.cb.tint .site{color:var(--muted);opacity:1}
+.cb.solid{background:var(--c);color:var(--cf);text-align:center}
+.cb.solid b{font-size:14px}
+.cb.root{width:220px;background:var(--ink);color:var(--ink-fg);text-align:center}
+.cb.sel{outline:2px solid var(--focus);outline-offset:2px}
+.cb.dragging{cursor:grabbing;box-shadow:var(--shadow);z-index:6}
+.cb.target{outline:3px dashed var(--focus);outline-offset:2px}
+.cb-add,.cb-conn{opacity:0;transition:opacity .1s}
+.cb:hover .cb-add,.cb:hover .cb-conn,.cb.sel .cb-add,.cb.sel .cb-conn,.cb-add:focus-visible,.cb-conn:focus-visible{opacity:1}
+.cb-add{position:absolute;top:4px;right:4px;width:20px;height:20px;line-height:16px;padding:0;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--brand-text);font-weight:700}
+.cb.solid .cb-add,.cb.root .cb-add{background:transparent;border-color:var(--cf);color:var(--cf)}
+.cb-conn{position:absolute;left:50%;bottom:-8px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:2px solid var(--brand-text);background:var(--surface);cursor:crosshair;padding:0;z-index:3}
+.sw{width:22px;height:22px;border-radius:6px;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line);background:var(--c);padding:0}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--fg)}
+@media print{.cvbar{display:none!important}.cvwrap{max-height:none;overflow:visible;border:0}}
+.cb.solid .site,.cb.root .site{color:inherit}
 
 </style>
 </head>
@@ -250,7 +284,7 @@ dialog p{margin:4px 0 8px;color:var(--muted)}
       <button data-view="sites" aria-pressed="false">Locations</button>
     </div>
     <span class="sp"></span>
-    <button class="btn" data-act="add-top">Add area</button>
+    <button class="btn" data-act="add-top">Add box</button>
     <button class="btn" data-act="add-svc">Add service</button>
     <button class="btn" id="undo" data-act="undo" disabled>Undo</button>
     <button class="btn" data-act="print">Print</button>
@@ -689,14 +723,15 @@ const SCN={in:"In scope",un:"Unclear",out:"Out of scope"};
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const fmtDate=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||"");return m?`${+m[3]} ${MON[+m[2]-1]} ${m[1]}`:str(d)};
 const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+const isN=v=>v!==null&&v!==""&&v!==undefined&&Number.isFinite(+v);
 const normScope=v=>{const s=str(v).toLowerCase();return /^out/.test(s)?"out":/^(in|in[ -]scope|yes)$/.test(s)?"in":"un"};
 
 /* ---------- data checking ---------- */
 function normalise(d){
   d=d&&typeof d==="object"?d:{};
-  const notes=[],out={meta:{},sites:[],nodes:[],services:[]};
+  const notes=[],out={meta:{},sites:[],nodes:[],services:[],links:[]};
   const m=d.meta||{};
-  out.meta={title:str(m.title)||"AWE structure and services map",customer:str(m.customer)||"AWE",example:!!m.example,banner:str(m.banner),rootNote:str(m.rootNote),updated:str(m.updated)};
+  out.meta={title:str(m.title)||"AWE structure and services map",customer:str(m.customer)||"AWE",example:!!m.example,banner:str(m.banner),rootNote:str(m.rootNote),rootPos:isN(m.rootPos&&m.rootPos.x)&&isN(m.rootPos.y)?{x:+m.rootPos.x,y:+m.rootPos.y}:null,updated:str(m.updated)};
   const seen=new Set();
   const addSite=s=>{s=str(s).trim();if(s&&!seen.has(s)){seen.add(s);out.sites.push(s)}return s};
   (Array.isArray(d.sites)?d.sites:[]).forEach(addSite);
@@ -706,7 +741,7 @@ function normalise(d){
   (Array.isArray(d.nodes)?d.nodes:[]).forEach(n=>{
     const name=str(n&&n.name).trim();if(!name){skipped++;return}
     out.nodes.push({id:mk("n",n.id),name,parent:n.parent?str(n.parent):null,
-      sites:uniq((Array.isArray(n.sites)?n.sites:[]).map(addSite).filter(Boolean)),notes:str(n.notes),source:str(n.source)});
+      sites:uniq((Array.isArray(n.sites)?n.sites:[]).map(addSite).filter(Boolean)),notes:str(n.notes),source:str(n.source),x:isN(n.x)?+n.x:null,y:isN(n.y)?+n.y:null,colour:isN(n.colour)?((+n.colour%11)+11)%11:null,solid:n.solid==null?null:!!n.solid});
   });
   if(skipped)notes.push(`${skipped} team(s) had no name and were left out.`);
   const nid=new Set(out.nodes.map(n=>n.id)),map=Object.fromEntries(out.nodes.map(n=>[n.id,n]));
@@ -715,6 +750,11 @@ function normalise(d){
   out.nodes.forEach(n=>{const s=new Set([n.id]);let c=map[n.parent];
     while(c){if(s.has(c.id)){n.parent=null;fixed++;break}s.add(c.id);c=map[c.parent]}});
   if(fixed)notes.push(`${fixed} team(s) pointed at a parent that does not exist or loops back on itself, so they were moved to the top level.`);
+  (Array.isArray(d.links)?d.links:[]).forEach(l=>{
+    const a=str(l&&l.from),b=str(l&&l.to);
+    if(!nid.has(a)||!nid.has(b)||a===b||out.links.some(x=>(x.from===a&&x.to===b)||(x.from===b&&x.to===a)))return;
+    out.links.push({id:mk("l",l.id),from:a,to:b});
+  });
   let dropped=0;skipped=0;
   (Array.isArray(d.services)?d.services:[]).forEach(s=>{
     const name=str(s&&s.name).trim();if(!name){skipped++;return}
@@ -730,7 +770,9 @@ function normalise(d){
 
 /* ---------- state ---------- */
 let D,undo=[],byId={},svcById={},dragId=null,dropT=null,storeKey="",M=null,pendingNotes=[];
-const ui={tab:"structure",site:"",scope:"",hl:"",showSvc:false,open:null,focus:false};
+const BW=200,RW=220,NS="http://www.w3.org/2000/svg";
+let size={},needLayout=false,suppressClick=false;
+const ui={tab:"structure",zoom:1,autoFit:true,moveSub:true,dotted:false,site:"",scope:"",hl:"",showSvc:false,open:null,focus:false};
 const raw=$("#awe-data").textContent;
 let parsed=null;
 try{parsed=JSON.parse(raw)}catch(e){pendingNotes.push("The data inside this file could not be read ("+e.message+"). The map has been left blank. Use Save and load to load a data file.")}
@@ -755,13 +797,73 @@ function moveNode(id,tid,mode){
   if(mode==="in"||!tid){n.parent=tid||null;D.nodes.push(n)}
   else{const t=byId[tid];n.parent=t.parent||null;const i=D.nodes.indexOf(t);D.nodes.splice(mode==="before"?i:i+1,0,n)}
 }
+const hOf=n=>size[n.id]?size[n.id].h:70;
+function ensureDefaults(){
+  const fill=n=>kids(n.id).forEach(c=>{if(c.colour==null)c.colour=n.colour;fill(c)});
+  kids(null).forEach((t,i)=>{if(t.colour==null)t.colour=i%11;fill(t)});
+  D.nodes.forEach(n=>{if(n.solid==null)n.solid=!n.parent;if(n.colour==null)n.colour=0});
+  needLayout=D.nodes.some(n=>n.x==null||n.y==null)||(!!D.nodes.length&&!D.meta.rootPos);
+}
+function autoLayoutApply(){
+  const PAD=30,COLG=30,IND=24,ROWG=12,TOPY=130;let x=PAD;
+  kids(null).forEach(t=>{let cur=TOPY,maxR=x;
+    (function place(n,d){n.x=x+d*IND;n.y=cur;cur+=hOf(n)+ROWG;maxR=Math.max(maxR,n.x+BW);kids(n.id).forEach(c=>place(c,d+1))})(t,0);
+    x=maxR+COLG});
+  D.meta.rootPos={x:Math.max(PAD,Math.round((PAD+x-COLG-RW)/2)),y:PAD};
+}
+function columnTop(n){let c=n;while(c.parent&&byId[c.parent])c=byId[c.parent];return c}
+function makeRoom(p,atY,dy,skip){
+  const top=columnTop(p);
+  D.nodes.forEach(m=>{if(skip.has(m.id))return;if(m.x>=top.x-1&&m.x<top.x+BW&&m.y>=atY-1)m.y+=dy});
+}
+function placeFor(pid){
+  if(!pid){const r=D.nodes.reduce((m,t)=>Math.max(m,(t.x||0)+BW),0);const tops=kids(null);return{x:D.nodes.length?r+30:30,y:tops[0]&&tops[0].y!=null?tops[0].y:130}}
+  const p=byId[pid],ch=kids(pid),sub=new Set([pid,...descIds(pid)]),dy=hOf({id:"_"})+12;
+  const bottom=Math.max(...[...sub].map(i=>byId[i].y+hOf(byId[i])));
+  const y=ch.length?bottom+12:p.y+hOf(p)+14,x=ch.length?ch[0].x:p.x+24;
+  makeRoom(p,y,dy,sub);
+  return{x,y};
+}
 function addNode(parent){
-  const n={id:uid("n"),name:"New team",parent:parent||null,sites:[],notes:"",source:""};
-  act(()=>D.nodes.push(n));ui.open={kind:"node",id:n.id};ui.focus=true;render();
+  const n={id:uid("n"),name:"New box",parent:parent||null,sites:[],notes:"",source:"",x:0,y:0,colour:parent?byId[parent].colour:kids(null).length%11,solid:!parent};
+  act(()=>{const p=placeFor(parent);n.x=p.x;n.y=p.y;D.nodes.push(n)});ui.open={kind:"node",id:n.id};ui.focus=true;render();
+}
+function insertAbove(id){
+  const n=byId[id],dy=hOf({id:"_"})+40,sub=new Set([id,...descIds(id)]);
+  const X={id:uid("n"),name:"New box",parent:n.parent||null,sites:[...n.sites],notes:"",source:"",x:n.x,y:n.y,colour:n.colour,solid:n.solid};
+  sub.forEach(i=>byId[i].y+=dy);n.parent=X.id;D.nodes.push(X);ui.open={kind:"node",id:X.id};ui.focus=true;
+}
+function insertBelow(id){
+  const n=byId[id],ch=kids(id);if(!ch.length){const p=placeFor(id);D.nodes.push({id:uid("n"),name:"New box",parent:id,sites:[],notes:"",source:"",x:p.x,y:p.y,colour:n.colour,solid:false});return}
+  const dy=hOf({id:"_"})+40,y0=Math.min(...ch.map(c=>c.y)),sub=new Set(ch.flatMap(c=>[c.id,...descIds(c.id)]));
+  sub.forEach(i=>{byId[i].y+=dy;byId[i].x+=24});
+  const X={id:uid("n"),name:"New box",parent:id,sites:[...n.sites],notes:"",source:"",x:n.x+24,y:y0,colour:n.colour,solid:false};
+  ch.forEach(c=>c.parent=X.id);D.nodes.push(X);ui.open={kind:"node",id:X.id};ui.focus=true;
+}
+function insertRootLayer(){
+  const tops=kids(null);if(!tops.length)return;
+  const dy=hOf({id:"_"})+40,y0=Math.min(...tops.map(t=>t.y)),rp=D.meta.rootPos||{x:30,y:30};
+  D.nodes.forEach(m=>m.y+=dy);
+  const X={id:uid("n"),name:"New box",parent:null,sites:[],notes:"",source:"",x:rp.x+Math.round((RW-BW)/2),y:y0,colour:tops.length%11,solid:true};
+  tops.forEach(t=>t.parent=X.id);D.nodes.push(X);ui.open={kind:"node",id:X.id};ui.focus=true;
+}
+function connErr(a,b,dotted){
+  if(a===b)return "A box cannot be connected to itself.";
+  if(dotted){if(a===""||b==="")return "Dotted lines connect two boxes, not the top of the organisation.";
+    if(D.links.some(l=>(l.from===a&&l.to===b)||(l.from===b&&l.to===a)))return "Those two boxes already have a dotted line.";return ""}
+  if(b===""||a==="")return "";
+  if(descIds(b).has(a))return "That would make a box report to one of its own sub-teams.";
+  return "";
+}
+function doConn(a,b,dotted){
+  if(dotted){D.links.push({id:uid("l"),from:a,to:b});return}
+  if(b===""){byId[a].parent=null;return}
+  byId[b].parent=a===""?null:a;
 }
 function delNode(id){
   const gone=descIds(id);gone.add(id);
   D.nodes=D.nodes.filter(n=>!gone.has(n.id));
+  D.links=D.links.filter(l=>!gone.has(l.from)&&!gone.has(l.to));
   D.services.forEach(s=>{s.lead=s.lead.filter(x=>!gone.has(x));s.support=s.support.filter(x=>!gone.has(x))});
 }
 function computeMatch(){
@@ -781,15 +883,6 @@ function computeMatch(){
 function chips(list,cur,act,all){
   return `<button class="chip" data-act="${act}" data-v="" aria-pressed="${cur===""}">${all}</button>`+
     list.map(([v,t])=>`<button class="chip" data-act="${act}" data-v="${esc(v)}" aria-pressed="${cur===v}">${esc(t)}</button>`).join("");
-}
-function nodeHtml(n,top){
-  const k=kids(n.id),dim=M&&!M.has(n.id),sel=ui.open&&ui.open.kind==="node"&&ui.open.id===n.id;
-  const sv=ui.showSvc?svcFor(n.id).filter(x=>!ui.scope||x.s.scope===ui.scope):[];
-  return `<div class="tn"><div class="nodebox${top?" top":""}${dim?" dim":""}${sel?" sel":""}" draggable="true" data-act="open-node" data-id="${n.id}" data-drop="1">
-    <div class="nrow"><button class="nbtn" data-act="open-node" data-id="${n.id}">${esc(n.name)}</button><button class="addc" data-act="add-child" data-id="${n.id}" title="Add a team under ${esc(n.name)}" aria-label="Add a team under ${esc(n.name)}">+</button></div>
-    <span class="site">${esc(siteText(n))}</span>
-    ${sv.length?`<div class="chipwrap">${sv.map(x=>`<span class="sv sc-${x.s.scope} ${x.lead?"lead":"sup"}${x.s.lead.length?"":" nolead"}" data-act="open-service" data-id="${x.s.id}" title="${x.lead?"Leads":"Supports"}: ${SCN[x.s.scope]}${x.s.lead.length?"":". No lead team yet"}. Click to edit">${esc(x.s.name)}</span>`).join("")}</div>`:""}
-  </div>${k.length?`<div class="kids">${k.map(c=>nodeHtml(c,false)).join("")}</div>`:""}</div>`;
 }
 function tilesHtml(){
   const tops=kids(null),cnt=k=>D.services.filter(s=>s.scope===k).length,nolead=D.services.filter(s=>!s.lead.length).length;
@@ -813,18 +906,61 @@ function toolbarHtml(tree){
       <span class="sp"></span><button class="abtn" data-act="add-svc">Add service line</button><button class="abtn pri" data-act="add-top">Add top-level area</button></div>
   </div>`;
 }
+function boxHtml(n){
+  const sel=ui.open&&ui.open.kind==="node"&&ui.open.id===n.id,k=n.colour%11;
+  return `<div class="cb ${n.solid?"solid":"tint"}${sel?" sel":""}" data-id="${n.id}" data-act="open-node" tabindex="0" style="left:${n.x||0}px;top:${n.y||0}px;--c:var(--d${k});--cf:var(--df${k})"><b>${esc(n.name)}</b><span class="site">${esc(siteText(n))}</span><button class="cb-add" data-act="add-child" data-id="${n.id}" title="Add a box below ${esc(n.name)}" aria-label="Add a box below ${esc(n.name)}">+</button><button class="cb-conn" title="Drag onto another box to connect" aria-label="Connect ${esc(n.name)} to another box"></button></div>`;
+}
+function respPanels(){
+  const solids=D.nodes.filter(n=>n.solid);
+  const own=n=>{const ids=[n.id];(function f(i){kids(i).forEach(c=>{if(!c.solid){ids.push(c.id);f(c.id)}})})(n.id);return ids};
+  const cards=solids.map(n=>{const ids=new Set(own(n)),sv=D.services.filter(x=>x.lead.some(l=>ids.has(l)));
+    if(!sv.length&&kids(n.id).some(c=>c.solid))return "";
+    return `<div class="respcard" style="--c:var(--d${n.colour%11})"><h4>${esc(n.name)}</h4>${sv.length?`<ul>${sv.map(x=>`<li class="sc-${x.scope}" data-act="open-service" data-id="${x.id}" tabindex="0" role="button">${esc(x.name)}${x.scope==="out"?' <span class="site" style="display:inline">(out of scope)</span>':x.scope==="un"?' <span class="site" style="display:inline">(unclear)</span>':""}</li>`).join("")}</ul>`:`<p class="none">No service lines led from here yet.</p>`}</div>`}).join("");
+  return cards?`<div class="resp">${cards}</div>`:"";
+}
 function viewStructure(){
-  M=computeMatch();
-  const tops=kids(null);
-  return `
-  <div class="card">
-    ${tops.length?`<div class="treewrap"><div class="tree">
-      <div class="nodebox root" data-act="open-root" data-drop="1" data-id="" tabindex="0"><b>${esc(D.meta.customer)}</b><span class="site">${esc(D.meta.rootNote||"Top of the organisation (click to edit)")}</span></div><div class="vline"></div>
-      <div class="divrow">${tops.map((t,i)=>`<div class="divcol" style="--c:var(--d${i%11});--cf:var(--df${i%11})">${nodeHtml(t,true)}</div>`).join("")}</div>
-    </div></div>`:`<div class="empty">There are no teams yet.<br><button class="abtn pri" data-act="add-top">Add the first top-level area</button><br>or use Save and load to load data.</div>`}
-  </div>
-  ${tops.length?`<div class="resp">${tops.map((t,i)=>{const ids=descIds(t.id);ids.add(t.id);const sv=D.services.filter(x=>x.lead.some(l=>ids.has(l)));
-    return `<div class="respcard" style="--c:var(--d${i%11})"><h4>${esc(t.name)}</h4>${sv.length?`<ul>${sv.map(x=>`<li class="sc-${x.scope}" data-act="open-service" data-id="${x.id}" tabindex="0" role="button">${esc(x.name)}${x.scope==="out"?' <span class="site" style="display:inline">(out of scope)</span>':x.scope==="un"?' <span class="site" style="display:inline">(unclear)</span>':""}</li>`).join("")}</ul>`:`<p class="none">No service lines led from here yet.</p>`}</div>`}).join("")}</div>`:""}`;
+  const bar=`<div class="cvbar"><button class="abtn" data-act="zoom-out" aria-label="Zoom out">−</button><span class="zl num" id="zl">100%</span><button class="abtn" data-act="zoom-in" aria-label="Zoom in">+</button><button class="abtn" data-act="zoom-fit">Fit to window</button><button class="abtn" data-act="tidy">Tidy layout</button><button class="chip" data-act="toggle-sub" aria-pressed="${ui.moveSub}">Move boxes below with a box</button><button class="chip" data-act="toggle-dotted" aria-pressed="${ui.dotted}">New connections are dotted lines</button><span class="hint">Drag a box to move it. Drag from the circle under a box onto another box to connect them. Click a box or a line to edit it.</span></div>`;
+  if(!D.nodes.length)return `<div class="card"><div class="empty">There are no boxes yet.<br><button class="abtn pri" data-act="add-top">Add the first box</button><br>or use Save and load to load data.</div></div>`;
+  const rp=D.meta.rootPos||{x:30,y:30};
+  return `<div class="card">${bar}<div class="cvwrap" id="cvwrap"><div class="cvspace" id="cvspace"><div class="cv" id="cv"><svg class="cvsvg" id="cvsvg" aria-hidden="true"></svg>
+    <div class="cb root" data-id="" data-act="open-root" tabindex="0" style="left:${rp.x}px;top:${rp.y}px"><b>${esc(D.meta.customer)}</b><span class="site">${esc(D.meta.rootNote||"Top of the organisation")}</span><button class="cb-conn" title="Drag onto another box to connect" aria-label="Connect ${esc(D.meta.customer)} to another box"></button></div>
+    ${D.nodes.map(boxHtml).join("")}</div></div></div></div>${respPanels()}`;
+}
+/* canvas geometry */
+function rectOf(id){const o=id?byId[id]:(D.meta.rootPos||{x:0,y:0});const z=size[id||"root"]||{w:id?BW:RW,h:60};return{x:o.x||0,y:o.y||0,w:z.w,h:z.h}}
+function pathFor(P,C,spine){
+  if(spine&&C.y>=P.y+P.h&&C.x>=P.x+20&&C.x<=P.x+70){const sx=P.x+14;return `M${sx},${P.y+P.h} V${C.y+C.h/2} H${C.x}`}
+  const x1=P.x+P.w/2,y1=P.y+P.h,x2=C.x+C.w/2,y2=C.y;
+  if(y2>y1+6){const my=Math.round((y1+y2)/2);return `M${x1},${y1} V${my} H${x2} V${y2}`}
+  const right=x2>=x1,sx=right?P.x+P.w:P.x,sy=P.y+P.h/2,ex=right?C.x:C.x+C.w,ey=C.y+C.h/2,mx=Math.round((sx+ex)/2);
+  return `M${sx},${sy} H${mx} V${ey} H${ex}`;
+}
+function drawLinks(){
+  const svg=$("#cvsvg");if(!svg)return;
+  const sel=ui.open&&ui.open.kind==="link"?ui.open.id:"";let h="";
+  D.nodes.forEach(n=>{const d=pathFor(rectOf(n.parent||""),rectOf(n.id),!!n.parent),id="p:"+n.id;
+    h+=`<path class="ln${sel===id?" sel":""}" d="${d}"/><path class="hit" d="${d}" data-act="open-link" data-id="${id}"/>`});
+  D.links.forEach(l=>{const d=pathFor(rectOf(l.from),rectOf(l.to),false),id="l:"+l.id;
+    h+=`<path class="ln dash${sel===id?" sel":""}" d="${d}"/><path class="hit" d="${d}" data-act="open-link" data-id="${id}"/>`});
+  svg.innerHTML=h;
+}
+function sizeCanvas(){
+  const cv=$("#cv"),sp=$("#cvspace");if(!cv)return;
+  let W=0,H=0;[...D.nodes.map(n=>rectOf(n.id)),rectOf("")].forEach(r=>{W=Math.max(W,r.x+r.w);H=Math.max(H,r.y+r.h)});
+  W+=60;H+=60;const z=ui.zoom;
+  cv.style.width=W+"px";cv.style.height=H+"px";cv.style.transform=`scale(${z})`;
+  sp.style.width=Math.round(W*z)+"px";sp.style.height=Math.round(H*z)+"px";
+  const l=$("#zl");if(l)l.textContent=Math.round(z*100)+"%";
+  cv._W=W;cv._H=H;
+}
+function setZoom(z){ui.zoom=Math.max(.3,Math.min(2,z));sizeCanvas()}
+function canvasAfter(){
+  const cv=$("#cv");if(!cv)return;
+  size={};$$(".cb",cv).forEach(b=>{size[b.dataset.id||"root"]={w:b.offsetWidth,h:b.offsetHeight}});
+  if(needLayout){needLayout=false;autoLayoutApply();persist();$$(".cb",cv).forEach(b=>{const o=b.dataset.id?byId[b.dataset.id]:D.meta.rootPos;b.style.left=o.x+"px";b.style.top=o.y+"px"});ui.autoFit=true}
+  sizeCanvas();
+  if(ui.autoFit){ui.autoFit=false;const w=$("#cvwrap").clientWidth-12;setZoom(Math.max(.4,Math.min(1,w/cv._W)))}
+  drawLinks();
 }
 function chipsFor(id){
   return svcFor(id).filter(x=>!ui.scope||x.s.scope===ui.scope).map(x=>`<span class="sv sc-${x.s.scope} ${x.lead?"lead":"sup"}${x.s.lead.length?"":" nolead"}" data-act="open-service" data-id="${x.s.id}" title="${x.lead?"Leads":"Supports"}: ${SCN[x.s.scope]}${x.s.lead.length?"":". No lead team yet"}. Click to edit">${esc(x.s.name)}</span>`).join("");
@@ -862,10 +998,15 @@ function siteToggles(kind,o){return D.sites.length?`<div class="drow">${D.sites.
 function mapSel(sid,nid,v){return `<select data-f="map" data-sid="${sid}" data-nid="${nid}" aria-label="Role"><option value="">Not involved</option><option value="lead"${v==="lead"?" selected":""}>Leads</option><option value="sup"${v==="sup"?" selected":""}>Supports</option></select>`}
 function drawer(){
   const o=ui.open,el=$("#drawer");
-  if(!o||(o.kind==="node"&&!byId[o.id])||(o.kind==="service"&&!svcById[o.id])){ui.open=null;el.classList.add("hidden");el.innerHTML="";return}
+  if(!o||(o.kind==="node"&&!byId[o.id])||(o.kind==="service"&&!svcById[o.id])||(o.kind==="link"&&!(o.id[0]==="p"?byId[o.id.slice(2)]:D.links.some(l=>l.id===o.id.slice(2))))){ui.open=null;el.classList.add("hidden");el.innerHTML="";return}
   el.classList.remove("hidden");
   const close=`<button class="x" data-act="close" aria-label="Close">×</button>`;
-  if(o.kind==="root"){el.innerHTML=`${close}<h3>Organisation</h3><label class="fld" for="f-root">Organisation name</label><input type="text" id="f-root" data-f="root-name" value="${esc(D.meta.customer)}"><label class="fld" for="f-rootnote">Line under the name (for example a job title)</label><input type="text" id="f-rootnote" data-f="root-note" value="${esc(D.meta.rootNote)}">`;return}
+  if(o.kind==="root"){el.innerHTML=`${close}<h3>Organisation</h3><label class="fld" for="f-root">Organisation name</label><input type="text" id="f-root" data-f="root-name" value="${esc(D.meta.customer)}"><label class="fld" for="f-rootnote">Line under the name (for example a job title)</label><input type="text" id="f-rootnote" data-f="root-note" value="${esc(D.meta.rootNote)}"><div class="drow"><button class="abtn" data-act="add-top">Add a box below</button><button class="abtn" data-act="insert-root-layer">Insert a box between ${esc(D.meta.customer)} and the boxes below</button></div>`;return}
+  if(o.kind==="link"){const t=o.id[0],i=o.id.slice(2);
+    if(t==="p"){const c=byId[i],pa=c.parent?byId[c.parent].name:D.meta.customer;
+      el.innerHTML=`${close}<h3>Connection</h3><p><b>${esc(pa)}</b> to <b>${esc(c.name)}</b></p><p class="hint">A solid line means the lower box reports to the upper box.</p>${c.parent?`<div class="drow"><button class="abtn" data-act="rm-parent" data-id="${c.id}">Connect ${esc(c.name)} to ${esc(D.meta.customer)} instead</button></div>`:`<p class="hint">This box is connected to the top of the organisation. To connect it to another box, drag from the circle under that box onto it.</p>`}`}
+    else{const l=D.links.find(x=>x.id===i);el.innerHTML=`${close}<h3>Dotted line</h3><p><b>${esc(byId[l.from].name)}</b> and <b>${esc(byId[l.to].name)}</b></p><div class="drow"><button class="abtn" data-act="del-link" data-id="${l.id}">Delete dotted line</button></div>`}
+    return}
   if(o.kind==="node"){
     const n=byId[o.id],bad=descIds(n.id);bad.add(n.id);
     const po=`<option value="">(Top level)</option>`+walk().filter(x=>!bad.has(x.n.id)).map(x=>`<option value="${x.n.id}"${n.parent===x.n.id?" selected":""}>${" ".repeat(x.d)}${esc(x.n.name)}</option>`).join("");
@@ -875,7 +1016,9 @@ function drawer(){
     <label class="fld" for="f-par">Sits under</label><select id="f-par" data-f="node-parent" data-id="${n.id}">${po}</select>
     <label class="fld" for="f-notes">Notes</label><textarea id="f-notes" data-f="node-notes" data-id="${n.id}">${esc(n.notes)}</textarea>
     <label class="fld" for="f-src">Source (document and section)</label><input type="text" id="f-src" data-f="node-source" data-id="${n.id}" value="${esc(n.source)}">
-    <div class="drow"><button class="abtn" data-act="add-child" data-id="${n.id}">Add team underneath</button><button class="abtn" data-act="up" data-id="${n.id}">Move up</button><button class="abtn" data-act="down" data-id="${n.id}">Move down</button><button class="abtn" data-act="del-node" data-id="${n.id}">Delete</button></div>
+    <span class="fld">Colour</span><div class="drow">${[0,1,2,3,4,5,6,7,8,9,10].map(k=>`<button class="sw" style="--c:var(--d${k})" data-act="set-colour" data-id="${n.id}" data-v="${k}" aria-label="Colour ${k+1}" aria-pressed="${n.colour===k}"></button>`).join("")}<button class="chip" data-act="tog-solid" data-id="${n.id}" aria-pressed="${!!n.solid}">Solid fill</button></div>
+    <div class="drow"><button class="abtn" data-act="add-child" data-id="${n.id}">Add a box below</button><button class="abtn" data-act="insert-above" data-id="${n.id}">Insert a box above</button><button class="abtn" data-act="insert-below" data-id="${n.id}">Insert a box below, under this one</button><button class="abtn" data-act="del-node" data-id="${n.id}">Delete</button></div>
+    <h4>Dotted lines</h4>${D.links.filter(l=>l.from===n.id||l.to===n.id).map(l=>{const o2=byId[l.from===n.id?l.to:l.from];return `<div class="mrow"><span>${esc(o2.name)}</span><button class="abtn" data-act="del-link" data-id="${l.id}" aria-label="Remove dotted line to ${esc(o2.name)}">Remove</button></div>`}).join("")}<select data-f="add-dotted" data-id="${n.id}" aria-label="Add a dotted line to another box"><option value="">Add a dotted line to...</option>${D.nodes.filter(x=>x.id!==n.id&&!D.links.some(l=>(l.from===n.id&&l.to===x.id)||(l.from===x.id&&l.to===n.id))).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select>
     <h4>Service lines for this team</h4>
     ${D.services.length?D.services.map(s=>`<div class="mrow"><span>${esc(s.name)} ${spill(s)}</span>${mapSel(s.id,n.id,s.lead.includes(n.id)?"lead":s.support.includes(n.id)?"sup":"")}</div>`).join(""):`<p class="hint">No service lines yet.</p>`}
     <div class="drow"><input type="text" id="qs" placeholder="New service line this team leads" aria-label="New service line name" style="flex:1"><button class="abtn" data-act="add-svc-quick" data-id="${n.id}">Add</button></div>`;
@@ -895,7 +1038,8 @@ function drawer(){
   if(ui.focus){ui.focus=false;const f=$("#f-name");f.focus();f.select()}
 }
 function render(drawerToo=true){
-  index();
+  index();ensureDefaults();
+  const sc0=$("#cvwrap"),pos0=sc0?[sc0.scrollLeft,sc0.scrollTop]:null;
   $("#ttl").innerHTML=esc(D.meta.title)+`<small>${esc(D.meta.customer)}${D.meta.updated?" · updated "+esc(fmtDate(D.meta.updated)):""}</small>`;
   $$(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===ui.tab));
   $("#exbanner").classList.toggle("hidden",!D.meta.example);
@@ -906,6 +1050,7 @@ function render(drawerToo=true){
   $("#view").innerHTML=ui.tab==="structure"?viewStructure():ui.tab==="services"?viewServices():viewSites();
   if(drawerToo)drawer();
   document.body.classList.toggle("dr",!!ui.open);
+  if(ui.tab==="structure"){canvasAfter();const sc1=$("#cvwrap");if(sc1&&pos0){sc1.scrollLeft=pos0[0];sc1.scrollTop=pos0[1]}}
 }
 
 /* ---------- save and load ---------- */
@@ -944,10 +1089,11 @@ function openDialog(){
   <div class="drow"><button class="abtn" data-act="dlg-close">Close</button></div>`;
   $("#dlg").showModal();
 }
-function clearAll(){act(()=>{D={meta:{...D.meta,example:false},sites:[],nodes:[],services:[]}});ui.open=null;$("#dlg").close()}
+function clearAll(){act(()=>{D={meta:{...D.meta,example:false},sites:[],nodes:[],services:[],links:[]}});ui.autoFit=true;ui.open=null;$("#dlg").close()}
 
 /* ---------- events ---------- */
 document.addEventListener("click",e=>{
+  if(suppressClick||e.target.closest(".cb-conn"))return;
   const a=e.target.closest("[data-act]");if(!a)return;
   const k=a.dataset.act,id=a.dataset.id;
   switch(k){
@@ -975,6 +1121,20 @@ document.addEventListener("click",e=>{
     case"add-site":{const v=($("#newsite").value||"").trim();if(v&&!D.sites.includes(v))act(()=>D.sites.push(v));break}
     case"del-site":{const s=a.dataset.site;if(confirm(`Remove the location "${s}" from the list and from every team and service line? You can undo this.`))
       act(()=>{D.sites=D.sites.filter(x=>x!==s);D.nodes.forEach(n=>n.sites=n.sites.filter(x=>x!==s));D.services.forEach(n=>n.sites=n.sites.filter(x=>x!==s))});break}
+    case"zoom-in":setZoom(ui.zoom+.1);break;
+    case"zoom-out":setZoom(ui.zoom-.1);break;
+    case"zoom-fit":{const cv=$("#cv");if(cv)setZoom(Math.min(1.5,($("#cvwrap").clientWidth-12)/cv._W));break}
+    case"tidy":ui.autoFit=true;act(()=>{autoLayoutApply()},false);break;
+    case"toggle-sub":ui.moveSub=!ui.moveSub;a.setAttribute("aria-pressed",ui.moveSub);break;
+    case"toggle-dotted":ui.dotted=!ui.dotted;a.setAttribute("aria-pressed",ui.dotted);break;
+    case"open-link":ui.open={kind:"link",id};render();break;
+    case"set-colour":act(()=>{byId[id].colour=+a.dataset.v});break;
+    case"tog-solid":act(()=>{byId[id].solid=!byId[id].solid});break;
+    case"insert-above":act(()=>insertAbove(id));break;
+    case"insert-below":act(()=>insertBelow(id));break;
+    case"insert-root-layer":act(()=>insertRootLayer());break;
+    case"del-link":act(()=>{D.links=D.links.filter(l=>l.id!==id)});ui.open=null;render();break;
+    case"rm-parent":act(()=>{byId[id].parent=null});ui.open=null;render();break;
     case"dismiss":pendingNotes=[];render(false);break;
     case"undo":if(undo.length){D=JSON.parse(undo.pop());persist();render()}break;
     case"print":window.print();break;
@@ -1007,6 +1167,7 @@ document.addEventListener("change",e=>{
     case"root-note":act(()=>{D.meta.rootNote=v.trim()},false);break;
     case"root-name":act(()=>{D.meta.customer=v.trim()||"Organisation"},false);break;
     case"hl":ui.hl=v;render(false);break;
+    case"add-dotted":{if(!v)break;const err=connErr(id,v,true);if(err){pendingNotes=[err];render(false);break}act(()=>doConn(id,v,true));break}
     case"site-rename":{const old=t.dataset.site,nv=v.trim();
       if(!nv||(nv!==old&&D.sites.includes(nv))){pendingNotes=["That location name is empty or already in use."];render(false);break}
       act(()=>{D.sites=D.sites.map(s=>s===old?nv:s);D.nodes.forEach(n=>n.sites=n.sites.map(s=>s===old?nv:s));D.services.forEach(n=>n.sites=n.sites.map(s=>s===old?nv:s))},false);break}
@@ -1016,9 +1177,57 @@ $("#file").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&ui.open&&!$("#dlg").open){ui.open=null;render()}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();if(undo.length){D=JSON.parse(undo.pop());persist();render()}}
+  if(e.key==="Enter"&&document.activeElement.classList&&document.activeElement.classList.contains("cb")){document.activeElement.click()}
+  if(e.key==="Delete"&&ui.open&&ui.open.kind==="link"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){const t=ui.open.id[0],i=ui.open.id.slice(2);
+    if(t==="l")act(()=>{D.links=D.links.filter(l=>l.id!==i)});else act(()=>{byId[i].parent=null});ui.open=null;render()}
   if(e.key==="Enter"&&document.activeElement.tagName==="INPUT"&&document.activeElement.type==="text"&&document.activeElement.id!=="newsite")document.activeElement.blur();
 });
-/* drag and drop */
+/* free-form canvas: move boxes and draw connections */
+const toCv=e=>{const r=$("#cv").getBoundingClientRect();return{x:(e.clientX-r.left)/ui.zoom,y:(e.clientY-r.top)/ui.zoom}};
+const posOf=id=>id===""?D.meta.rootPos:byId[id];
+function startMove(b,e){
+  const id=b.dataset.id,ids=id===""?[...D.nodes.map(n=>n.id)]:[id,...(ui.moveSub?descIds(id):[])];
+  const items=[{id,o:posOf(id),el:b}];
+  if(id==="")D.nodes.forEach(n=>items.push({id:n.id,o:n,el:$(`.cb[data-id="${n.id}"]`)}));
+  else ids.slice(1).forEach(i=>items.push({id:i,o:byId[i],el:$(`.cb[data-id="${i}"]`)}));
+  items.forEach(it=>{it.x0=it.o.x||0;it.y0=it.o.y||0});
+  const before=JSON.stringify(D),sx=e.clientX,sy=e.clientY;let moved=false;
+  const mv=ev=>{const dx=(ev.clientX-sx)/ui.zoom,dy=(ev.clientY-sy)/ui.zoom;
+    if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5)return;
+    if(!moved){moved=true;b.classList.add("dragging")}
+    items.forEach(it=>{it.o.x=Math.max(0,it.x0+dx);it.o.y=Math.max(0,it.y0+dy);if(it.el){it.el.style.left=it.o.x+"px";it.el.style.top=it.o.y+"px"}});
+    drawLinks()};
+  const up=()=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);
+    b.classList.remove("dragging");if(!moved)return;
+    items.forEach(it=>{it.o.x=Math.max(0,Math.round(it.o.x/10)*10);it.o.y=Math.max(0,Math.round(it.o.y/10)*10);if(it.el){it.el.style.left=it.o.x+"px";it.el.style.top=it.o.y+"px"}});
+    undo.push(before);if(undo.length>60)undo.shift();persist();$("#undo").disabled=false;sizeCanvas();drawLinks();
+    suppressClick=true;setTimeout(()=>{suppressClick=false},60)};
+  document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
+}
+function startConn(fromId,e){
+  const svg=$("#cvsvg"),R=rectOf(fromId),x1=R.x+R.w/2,y1=R.y+R.h;
+  const ln=document.createElementNS(NS,"line");ln.setAttribute("class","ln tmp"+(ui.dotted?" dash":""));
+  ln.setAttribute("x1",x1);ln.setAttribute("y1",y1);ln.setAttribute("x2",x1);ln.setAttribute("y2",y1);svg.appendChild(ln);
+  let target;const clearT=()=>$$(".cb.target").forEach(x=>x.classList.remove("target"));
+  const mv=ev=>{const p=toCv(ev);ln.setAttribute("x2",p.x);ln.setAttribute("y2",p.y);
+    const el=document.elementFromPoint(ev.clientX,ev.clientY),tb=el&&el.closest&&el.closest(".cb");clearT();
+    if(tb&&tb.dataset.id!==fromId){tb.classList.add("target");target=tb.dataset.id}else target=undefined};
+  const up=()=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);
+    ln.remove();clearT();suppressClick=true;setTimeout(()=>{suppressClick=false},60);
+    if(target===undefined)return;
+    const err=connErr(fromId,target,ui.dotted);if(err){pendingNotes=[err];render(false);return}
+    act(()=>doConn(fromId,target,ui.dotted),false)};
+  document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
+}
+document.addEventListener("pointerdown",e=>{
+  if(e.button!==0||!e.target.closest)return;
+  const conn=e.target.closest(".cb-conn");
+  if(conn){e.preventDefault();startConn(conn.closest(".cb").dataset.id,e);return}
+  const b=e.target.closest(".cb");
+  if(!b||e.target.closest("button,input,select,textarea"))return;
+  e.preventDefault();startMove(b,e);
+});
+/* drag and drop (service lines tab) */
 const clr=()=>$$(".drop-in,.drop-before,.drop-after").forEach(x=>x.classList.remove("drop-in","drop-before","drop-after"));
 document.addEventListener("dragstart",e=>{const b=e.target.closest&&e.target.closest("[draggable][data-id]");if(!b)return;dragId=b.dataset.id;e.dataTransfer.setData("text/plain",dragId);e.dataTransfer.effectAllowed="move";b.classList.add("dragging")});
 document.addEventListener("dragover",e=>{
