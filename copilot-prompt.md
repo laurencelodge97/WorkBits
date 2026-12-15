@@ -23,7 +23,7 @@ The HTML file contains one data block:
 <script id="awe-data" type="application/json"> ... </script>
 ```
 
-Replace the JSON inside that block. Do not change any other part of the file: not the CSS, not the JavaScript, not the layout, not the colours, not the wording. The tool already supports editing, drag and drop, filters, saving and printing.
+Replace the JSON inside that block. Do not change any other part of the file: not the CSS, not the JavaScript, not the layout, not the colours, not the wording. The tool already supports editing, drag and drop, saving and printing.
 
 ## Data format
 
