@@ -850,7 +850,7 @@ function drawer(){
 }
 function render(drawerToo=true){
   index();
-  $("#ttl").innerHTML=esc(D.meta.title)+`<small>${esc(D.meta.customer)}: structure, teams and service lines${D.meta.updated?" · updated "+esc(fmtDate(D.meta.updated)):""}</small>`;
+  $("#ttl").innerHTML=esc(D.meta.title)+`<small>${esc(D.meta.customer)}${D.meta.updated?" · updated "+esc(fmtDate(D.meta.updated)):""}</small>`;
   $$(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===ui.tab));
   $("#exbanner").classList.toggle("hidden",!D.meta.example);
   $("#undo").disabled=!undo.length;
